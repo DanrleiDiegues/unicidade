@@ -10,6 +10,7 @@ import Cidadaos from './pages/Cidadaos';
 import Funcionarios from './pages/Funcionarios';
 import { SugestaoBotao } from './pages/Sugestoes';
 import { TourBotao } from './pages/Tour';
+import { InstalarBotao } from './pages/Instalar';
 import Frotas from './pages/Frotas';
 import Motorista from './pages/Motorista';
 import Admin from './pages/Admin';
@@ -75,6 +76,7 @@ export default function App() {
         )}
         <SugestaoBotao session={session} tenant={m?.tenant} view={view} />
         <TourBotao userId={session.user.id} />
+        <InstalarBotao />
         <button className="btn sm" data-tour="tema" title="Alternar tema" onClick={() => setTheme(theme === 'white' ? 'grey' : 'white')}>
           {theme === 'white' ? <CloudFog size={16} /> : <Sun size={16} />}<span className="hide-sm">{theme === 'white' ? 'Grey' : 'White'}</span>
         </button>
