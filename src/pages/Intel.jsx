@@ -4,7 +4,7 @@
 //    riscos do clima e sinais que cruzam dados abertos (IBGE, Open-Meteo) com os da prefeitura.
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Users, TrendingUp, TrendingDown, Landmark, IdCard, BadgeCheck, CalendarDays, UserX, Pill, Wind, Radar, AlertTriangle,
+  Users, TrendingUp, TrendingDown, Landmark, IdCard, BadgeCheck, CalendarDays, UserX, Pill, Wind, ScanEye, AlertTriangle,
   CloudRain, Wrench, Sun, Truck, Fuel, GraduationCap, Droplets, Wallet, Ruler, SlidersHorizontal, Check, ChevronRight,
   Trophy, Activity, Thermometer, Building2,
 } from 'lucide-react';
@@ -166,7 +166,7 @@ export function KpisMacro({ tenant, user, onOpen }) {
       <div className="section-title"><h2>Indicadores da cidade</h2>
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="btn ghost sm" onClick={() => setEditar(true)}><SlidersHorizontal size={14} />Personalizar</button>
-          <button className="btn sm" onClick={() => onOpen('intel')}><Radar size={14} />Central de inteligência</button>
+          <button className="btn sm" onClick={() => onOpen('intel')}><ScanEye size={14} />Central de inteligência</button>
         </div>
       </div>
       <div className="in-grid">{cards.map(([id, el]) => <div key={id} style={{ display: 'contents' }}>{el}</div>)}</div>
@@ -272,7 +272,7 @@ export default function Inteligencia({ tenant, onOpen, notify }) {
   return (
     <>
       <div className="section-title" style={{ marginTop: 0 }}>
-        <h2><Radar size={18} style={{ verticalAlign: -3, color: '#2563eb' }} /> Central de inteligência · {tenant.name}</h2>
+        <h2><ScanEye size={18} style={{ verticalAlign: -3, color: '#2563eb' }} /> Central de inteligência · {tenant.name}</h2>
         <div className="tabs glass" style={{ padding: 5, margin: 0 }}>
           {ABAS.map(([k, l]) => <button key={k} className={`btn sm ${aba === k ? 'primary' : 'ghost'}`} onClick={() => setAba(k)}>{l}</button>)}
         </div>

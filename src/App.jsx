@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutGrid, Truck, HeartPulse, Radar, Shield, Sun, CloudFog, LogOut, Map as MapIcon, Users, BadgeCheck } from 'lucide-react';
+import { LayoutGrid, Truck, HeartPulse, ScanEye, Shield, Sun, CloudFog, LogOut, Map as MapIcon, Users, BadgeCheck } from 'lucide-react';
 import { api } from './lib/api';
 import { canSee, ROLES, isGeral } from './lib/catalog';
 import { Backdrop, Brand, initials, Splash } from './ui';
@@ -89,7 +89,7 @@ export default function App() {
         )}
         <nav className="pill-nav glass">
           {m && isGeral(role) && <button data-tour="hub" className={view === 'hub' ? 'on' : ''} onClick={() => setView('hub')}><LayoutGrid size={15} />Visão geral</button>}
-          {m && isGeral(role) && <button data-tour="intel" className={view === 'intel' ? 'on' : ''} onClick={() => setView('intel')}><Radar size={15} />Inteligência</button>}
+          {m && isGeral(role) && <button data-tour="intel" className={view === 'intel' ? 'on' : ''} onClick={() => setView('intel')}><ScanEye size={15} />Inteligência</button>}
           {m && isGeral(role) && m.tenant.modules?.includes('mapa') && <button data-tour="mapa" className={view === 'mapa' ? 'on' : ''} onClick={() => setView('mapa')}><MapIcon size={15} />Mapa</button>}
           {m && isGeral(role) && <button data-tour="cidadaos" className={view === 'cidadaos' ? 'on' : ''} onClick={() => setView('cidadaos')}><Users size={15} />Cidadãos</button>}
           {m && isGeral(role) && <button data-tour="func" className={view === 'func' ? 'on' : ''} onClick={() => setView('func')}><BadgeCheck size={15} />Funcionários</button>}
