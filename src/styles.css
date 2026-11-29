@@ -150,7 +150,7 @@ table.t td { padding: 10px; border-top: 1px solid var(--line); }
 .guide li b { display: block; font-size: 13px; }
 .guide li span { color: var(--muted); }
 .guide-fab { position: fixed; right: 20px; bottom: 20px; z-index: 15; }
-@media (max-width: 1100px) { .with-guide { grid-template-columns: 1fr; } .guide { position: static; } }
+@media (max-width: 1100px) { .with-guide { grid-template-columns: minmax(0, 1fr); } .guide { position: static; } }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px; margin-bottom: 14px; }
 .filters .input { width: auto; padding: 8px 12px; font-size: 14px; }
 .filters .input.grow { flex: 1; min-width: 200px; }

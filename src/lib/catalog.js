@@ -2,9 +2,11 @@
 export const MODULES = [
   { key: 'frotas', name: 'UNIfrotas', desc: 'Veículos, abastecimento e manutenção', icon: 'Truck', ready: true },
   { key: 'saude', name: 'UNIsaúde', desc: 'Agenda de consultas, farmácia e informativos', icon: 'HeartPulse', ready: true },
+  { key: 'defesa', name: 'UNIdefesa', desc: 'Defesa Civil, áreas de risco e ocorrências', icon: 'ShieldCheck' },
   { key: 'educacao', name: 'UNIeducação', desc: 'Escolas, matrículas e merenda', icon: 'GraduationCap' },
   { key: 'infra', name: 'UNInfra', desc: 'Obras e projetos em etapas, da demanda à entrega', icon: 'Construction', ready: true },
   { key: 'financas', name: 'UNIfinanças', desc: 'Orçamento, despesas e receitas', icon: 'Landmark' },
+  { key: 'cult', name: 'UNIcult', desc: 'Cultura, turismo, eventos e patrimônio da cidade', icon: 'Palette' },
   { key: 'social', name: 'UNIsocial', desc: 'Assistência social e programas', icon: 'HandHeart' },
   { key: 'mapa', name: 'UNImapa', desc: 'Mapa da cidade, prédios, clima e IBGE', icon: 'Map', ready: true },
   { key: 'ia', name: 'UNIagente', desc: 'Agente de IA sobre todos os dados', icon: 'Sparkles' },

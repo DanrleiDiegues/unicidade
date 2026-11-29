@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Truck, HeartPulse, GraduationCap, Construction, Landmark, HandHeart, Map, Sparkles, X,
+  Truck, HeartPulse, GraduationCap, Construction, Landmark, HandHeart, Map, Sparkles, ShieldCheck, Palette, X,
 } from 'lucide-react';
 
-const ICONS = { Truck, HeartPulse, GraduationCap, Construction, Landmark, HandHeart, Map, Sparkles };
+const ICONS = { Truck, HeartPulse, GraduationCap, Construction, Landmark, HandHeart, Map, Sparkles, ShieldCheck, Palette };
 export const ModIcon = ({ name, size = 22 }) => { const I = ICONS[name] || Sparkles; return <I size={size} strokeWidth={1.7} />; };
 
 // Logo UNIcidade (D1): pórtico com cúpula, o paço municipal. Cores seguem o tema (White/Grey).
