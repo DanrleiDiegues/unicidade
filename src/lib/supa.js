@@ -115,6 +115,11 @@ export const supa = {
   },
   async updateSuggestion(id, patch) { ok(await sb.from('suggestions').update(patch).eq('id', id)); },
   async suggestionFileUrl(a) { const { data } = await sb.storage.from('sugestoes').createSignedUrl(a.path, 600); return data?.signedUrl || null; },
+  // Genérico (UNIsaúde e próximos módulos): a segurança continua no RLS de cada tabela
+  async rows(table, tenant_id) { return ok(await sb.from(table).select('*').eq('tenant_id', tenant_id)); },
+  async addRow(table, x) { return ok(await sb.from(table).insert(x).select().single()); },
+  async updateRow(table, id, patch) { return ok(await sb.from(table).update(patch).eq('id', id).select().single()); },
+  async delRow(table, id) { ok(await sb.from(table).delete().eq('id', id)); },
   async employees(tenant_id) { return ok(await sb.from('employees').select('*').eq('tenant_id', tenant_id).order('nome')); },
   async addEmployee(x) { return ok(await sb.from('employees').insert(x).select().single()); },
   async updateEmployee(id, patch) { ok(await sb.from('employees').update(patch).eq('id', id)); },

@@ -1,7 +1,7 @@
 // Catálogo de módulos da plataforma. Novos módulos entram aqui e ganham uma rota em App.jsx.
 export const MODULES = [
   { key: 'frotas', name: 'UNIfrotas', desc: 'Veículos, abastecimento e manutenção', icon: 'Truck', ready: true },
-  { key: 'saude', name: 'UNIsaúde', desc: 'Unidades, atendimentos e farmácia', icon: 'HeartPulse' },
+  { key: 'saude', name: 'UNIsaúde', desc: 'Agenda de consultas, farmácia e informativos', icon: 'HeartPulse', ready: true },
   { key: 'educacao', name: 'UNIeducação', desc: 'Escolas, matrículas e merenda', icon: 'GraduationCap' },
   { key: 'infra', name: 'UNInfra', desc: 'Obras, vias e iluminação pública', icon: 'Construction' },
   { key: 'financas', name: 'UNIfinanças', desc: 'Orçamento, despesas e receitas', icon: 'Landmark' },

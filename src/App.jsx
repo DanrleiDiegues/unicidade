@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutGrid, Truck, Shield, Sun, CloudFog, LogOut, Map as MapIcon, Users, BadgeCheck } from 'lucide-react';
+import { LayoutGrid, Truck, HeartPulse, Shield, Sun, CloudFog, LogOut, Map as MapIcon, Users, BadgeCheck } from 'lucide-react';
 import { api } from './lib/api';
 import { canSee, ROLES, isGeral } from './lib/catalog';
 import { Backdrop, Brand, initials, Splash } from './ui';
@@ -12,6 +12,7 @@ import { SugestaoBotao } from './pages/Sugestoes';
 import { TourBotao } from './pages/Tour';
 import { InstalarBotao } from './pages/Instalar';
 import Frotas from './pages/Frotas';
+import Saude from './pages/Saude';
 import Motorista from './pages/Motorista';
 import Admin from './pages/Admin';
 
@@ -66,6 +67,7 @@ export default function App() {
           {m && isGeral(role) && <button data-tour="cidadaos" className={view === 'cidadaos' ? 'on' : ''} onClick={() => setView('cidadaos')}><Users size={15} />Cidadãos</button>}
           {m && isGeral(role) && <button data-tour="func" className={view === 'func' ? 'on' : ''} onClick={() => setView('func')}><BadgeCheck size={15} />Funcionários</button>}
           {m && canSee(role, 'frotas') && m.tenant.modules?.includes('frotas') && <button data-tour="frotas" className={view === 'frotas' ? 'on' : ''} onClick={() => setView('frotas')}><Truck size={15} />UNIfrotas</button>}
+          {m && canSee(role, 'saude') && m.tenant.modules?.includes('saude') && <button data-tour="saude" className={view === 'saude' ? 'on' : ''} onClick={() => setView('saude')}><HeartPulse size={15} />UNIsaúde</button>}
           {isAdmin && <button className={view === 'admin' ? 'on' : ''} onClick={async () => { setAllTenants(await api.tenants()); setView('admin'); }}><Shield size={15} />Admin</button>}
         </nav>
         {memberships.length > 1 && (
@@ -89,14 +91,15 @@ export default function App() {
 
       <main className="page">
         {view === 'admin' && isAdmin && <Admin notify={notify} onOpenTenant={openTenant} refresh={async () => setAllTenants(await api.tenants())} />}
-        {view === 'hub' && m && isGeral(role) && <Hub tenant={m.tenant} user={session.user} onOpen={(k) => k === 'frotas' || k === 'mapa' ? setView(k) : notify('Módulo em construção — em breve.')} />}
+        {view === 'hub' && m && isGeral(role) && <Hub tenant={m.tenant} user={session.user} onOpen={(k) => ['frotas', 'mapa', 'saude'].includes(k) ? setView(k) : notify('Módulo em construção — em breve.')} />}
         {view === 'func' && m && isGeral(role) && <Funcionarios tenant={m.tenant} notify={notify} />}
         {view === 'cidadaos' && m && isGeral(role) && <Cidadaos tenant={m.tenant} user={session.user} notify={notify} />}
         {view === 'mapa' && m && isGeral(role) && <Mapa tenant={m.tenant} role={role} notify={notify} onOpenFrotas={() => setView('frotas')} />}
         {view === 'frotas' && m && (role === 'motorista'
           ? <Motorista tenant={m.tenant} user={session.user} notify={notify} />
           : <Frotas tenant={m.tenant} user={session.user} notify={notify} />)}
-        {m && !isGeral(role) && view !== 'frotas' && <div className="glass card">O módulo de {ROLES[role]?.label || role} está em construção. Em breve ele aparece aqui.</div>}
+        {view === 'saude' && m && canSee(role, 'saude') && m.tenant.modules?.includes('saude') && <Saude tenant={m.tenant} user={session.user} notify={notify} />}
+        {m && !isGeral(role) && !['frotas', 'saude'].includes(view) && <div className="glass card">O módulo de {ROLES[role]?.label || role} está em construção. Em breve ele aparece aqui.</div>}
         {!m && view !== 'admin' && <div className="glass card">Seu usuário ainda não está vinculado a nenhuma cidade.</div>}
       </main>
       {toast && <div className="toast glass">{toast}</div>}

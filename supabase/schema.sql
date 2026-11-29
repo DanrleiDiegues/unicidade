@@ -260,3 +260,68 @@ begin
   return n is not null;
 end $$;
 grant execute on function tour_should_show() to authenticated;
+
+-- ===== UNIsaúde =====
+-- Dados de saúde são sensíveis (LGPD): só os perfis "saude" e "geral" da cidade (e o admin) acessam.
+create or replace function saude_ok(t uuid) returns boolean language sql stable security definer set search_path = public as
+  $$ select is_admin() or coalesce(role_in(t) in ('geral','saude'), false) $$;
+grant execute on function saude_ok(uuid) to authenticated;
+
+create table if not exists health_units (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  nome text not null, tipo text default 'UBS', cnes text, endereco text, telefone text, horario text,
+  ativo boolean default true, created_at timestamptz default now());
+create table if not exists health_pros (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  unidade_id uuid references health_units on delete set null, unidade text,
+  nome text not null, especialidade text, dias int[] default '{1,2,3,4,5}', inicio text default '07:30', fim text default '11:30',
+  duracao int default 20, ativo boolean default true, created_at timestamptz default now());
+create table if not exists health_appts (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  pro_id uuid references health_pros on delete set null, citizen_id uuid references citizens on delete set null,
+  paciente text, telefone text, data date not null, hora text not null, status text default 'agendado', motivo text, por text,
+  created_at timestamptz default now());
+create table if not exists health_notices (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  tipo text, titulo text not null, texto text, publico text default 'Todos', local text, inicio date, fim date,
+  created_at timestamptz default now());
+create table if not exists health_meds (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  nome text not null, apresentacao text, estoque int default 0, minimo int default 0, lote text, validade date,
+  created_at timestamptz default now());
+create table if not exists health_moves (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  med_id uuid references health_meds on delete cascade, tipo text not null, qtd int not null,
+  citizen_id uuid references citizens on delete set null, paciente text, receita text, por text,
+  created_at timestamptz default now());
+create index if not exists health_appts_dia on health_appts (tenant_id, data);
+
+do $$ declare t text; begin
+  foreach t in array array['health_units','health_pros','health_appts','health_notices','health_meds','health_moves'] loop
+    execute format('alter table %I enable row level security', t);
+    execute format('drop policy if exists hs_all on %I', t);
+    execute format('create policy hs_all on %I for all using (saude_ok(tenant_id)) with check (saude_ok(tenant_id))', t);
+    execute format('grant select, insert, update, delete on %I to authenticated', t);
+  end loop;
+end $$;
+
+-- A equipe da Saúde consulta e cadastra pacientes no Cidadão 360º e registra atendimentos só da área Saúde
+drop policy if exists c_saude_read on citizens;
+drop policy if exists c_saude_ins on citizens;
+drop policy if exists ce_saude on citizen_events;
+create policy c_saude_read on citizens for select using (role_in(tenant_id) = 'saude');
+create policy c_saude_ins on citizens for insert with check (role_in(tenant_id) = 'saude');
+create policy ce_saude on citizen_events for insert with check (role_in(tenant_id) = 'saude' and area = 'saude');
+
+-- Chácara: liga o módulo e cadastra as unidades reais (CNES)
+update tenants set modules = array(select distinct unnest(modules || array['saude'])) where slug = 'chacara';
+insert into health_units (tenant_id, nome, tipo, cnes, endereco, telefone, horario)
+select t.id, u.nome, u.tipo, u.cnes, u.endereco, u.telefone, u.horario from tenants t,
+ (values ('Unidade Básica de Saúde de Chácara', 'UBS', '2141485', 'Rua Sinhô Candinho, 155 · Centro', '(32) 3277-1016', 'Seg a sex'),
+         ('PSF Chácara', 'ESF / PSF', '6692168', 'Rua Valdirene Aparecida Pinto, s/n · Centro', '(32) 3277-1331', 'Seg a sex'),
+         ('Centro Municipal de Fisioterapia Aurora de Almeida Bessa', 'Fisioterapia', '', 'Centro', '', 'Seg a sex'),
+         ('Consultório Odontológico Pref. Nilto de Souza Bretas', 'Odontologia', '', 'Centro', '', 'Seg a sex'),
+         ('Farmácia de Minas José Miguel Mansur', 'Farmácia', '', 'Centro', '', 'Seg a sex')) as u(nome, tipo, cnes, endereco, telefone, horario)
+where t.slug = 'chacara' and not exists (select 1 from health_units h where h.tenant_id = t.id);
+
+select (select count(*) from health_units) as unidades, (select modules from tenants where slug = 'chacara') as modulos;

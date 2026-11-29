@@ -2,7 +2,7 @@
 // Tem as mesmas funções do adaptador Supabase (supa.js), então as telas não mudam.
 import { STAGES } from './catalog';
 
-const KEY = 'unicidade-demo-v8';
+const KEY = 'unicidade-demo-v11';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => new Date().toISOString();
 const daysAgo = (d) => new Date(Date.now() - d * 864e5).toISOString();
@@ -62,22 +62,61 @@ function seedCitizens(db, tenant_id) {
   });
 }
 
+// Unidades reais de Chácara (CNES / Governo de Minas). Horários e telefones conferir com a Secretaria de Saúde.
+export const HEALTH_UNITS_CHACARA = [
+  { nome: 'Unidade Básica de Saúde de Chácara', tipo: 'UBS', cnes: '2141485', endereco: 'Rua Sinhô Candinho, 155 · Centro', telefone: '(32) 3277-1016', horario: 'Seg a sex, 7h às 16h' },
+  { nome: 'PSF Chácara', tipo: 'ESF / PSF', cnes: '6692168', endereco: 'Rua Valdirene Aparecida Pinto, s/n · Centro', telefone: '(32) 3277-1331', horario: 'Seg a sex, 7h às 16h' },
+  { nome: 'Centro Municipal de Fisioterapia Aurora de Almeida Bessa', tipo: 'Fisioterapia', cnes: '', endereco: 'Centro', telefone: '', horario: 'Seg a sex' },
+  { nome: 'Consultório Odontológico Pref. Nilto de Souza Bretas', tipo: 'Odontologia', cnes: '', endereco: 'Centro', telefone: '', horario: 'Seg a sex' },
+  { nome: 'Farmácia de Minas José Miguel Mansur', tipo: 'Farmácia', cnes: '', endereco: 'Centro', telefone: '', horario: 'Seg a sex' },
+];
+
+function seedHealth(db, tenant_id) {
+  const t = new Date(); while ([0, 6].includes(t.getDay())) t.setDate(t.getDate() + 1); // próximo dia útil
+  const today = t.toLocaleDateString('sv-SE');
+  const units = HEALTH_UNITS_CHACARA.map((u) => ({ id: uid(), tenant_id, ativo: true, ...u }));
+  db.health_units.push(...units);
+  const U = (tipo) => units.find((u) => u.tipo === tipo);
+  const pros = [
+    ['Dra. Ana Lúcia (exemplo)', 'Clínico geral', U('UBS'), [1, 2, 3, 4, 5], '07:30', '11:30', 20],
+    ['Dr. Paulo Mendes (exemplo)', 'Pediatria', U('UBS'), [2, 4], '13:00', '16:00', 30],
+    ['Enf. Maria (exemplo)', 'Enfermagem / pré-natal', U('ESF / PSF'), [1, 2, 3, 4, 5], '08:00', '11:00', 30],
+    ['Dra. Júlia Costa (exemplo)', 'Odontologia', U('Odontologia'), [1, 2, 3, 4, 5], '08:00', '11:00', 30],
+    ['Dr. Rafael Lima (exemplo)', 'Fisioterapia', U('Fisioterapia'), [1, 2, 3, 4, 5], '07:00', '11:00', 40],
+  ].map(([nome, especialidade, u, dias, inicio, fim, duracao]) => ({ id: uid(), tenant_id, nome, especialidade, unidade_id: u.id, unidade: u.nome, dias, inicio, fim, duracao, ativo: true }));
+  db.health_pros.push(...pros);
+  const cs = db.citizens.filter((c) => c.tenant_id === tenant_id);
+  [[0, 0, '07:30', 'atendido', 'Renovação de receita'], [2, 2, '08:00', 'confirmado', 'Pré-natal'], [0, 0, '07:50', 'agendado', 'Pressão alta'], [1, 3, '08:30', 'agendado', 'Revisão']]
+    .forEach(([c, p, hora, status, motivo]) => db.health_appts.push({ id: uid(), tenant_id, pro_id: pros[p].id, citizen_id: cs[c]?.id, paciente: cs[c]?.nome, telefone: cs[c]?.telefone, data: today, hora, status, motivo, created_at: now() }));
+  [['Campanha', 'Vacinação contra a gripe', 'Idosos, gestantes e crianças de 6 meses a 5 anos já podem se vacinar na UBS Central. Leve o cartão de vacina e um documento com foto.', 'Idoso', -3, 25, 'Unidade Básica de Saúde de Chácara'],
+   ['Horário', 'Farmácia municipal com novo horário', 'A partir desta semana a farmácia municipal abre de segunda a sexta, das 7h às 16h, sem fechar no almoço.', 'Todos', -1, 30, 'Farmácia de Minas José Miguel Mansur'],
+   ['Mutirão', 'Mutirão de saúde da mulher', 'Exames preventivos e orientações no sábado, das 8h às 12h. Não precisa agendar.', 'Todos', 4, 5, 'PSF Chácara']]
+    .forEach(([tipo, titulo, texto, publico, a, b, local]) => db.health_notices.push({ id: uid(), tenant_id, tipo, titulo, texto, publico, inicio: daysAgo(-a).slice(0, 10), fim: daysAgo(-b).slice(0, 10), local, created_at: now() }));
+  [['Losartana 50 mg', 'comprimido', 1240, 300, 210], ['Metformina 850 mg', 'comprimido', 180, 400, 160], ['Dipirona 500 mg', 'comprimido', 860, 200, 40],
+   ['Amoxicilina 500 mg', 'cápsula', 96, 100, 75], ['Sinvastatina 20 mg', 'comprimido', 520, 150, 300], ['Sulfato ferroso 40 mg', 'comprimido', 340, 100, 25]]
+    .forEach(([nome, apresentacao, estoque, minimo, d]) => db.health_meds.push({ id: uid(), tenant_id, nome, apresentacao, estoque, minimo, validade: daysAgo(-d).slice(0, 10), lote: 'L' + (1000 + estoque) }));
+  const m0 = db.health_meds.find((m) => m.tenant_id === tenant_id);
+  db.health_moves.push({ id: uid(), tenant_id, med_id: m0.id, tipo: 'saida', qtd: 60, citizen_id: cs[0]?.id, paciente: cs[0]?.nome, receita: 'Receita 0231 · Dra. Ana Lúcia', por: 'Equipe (exemplo)', created_at: daysAgo(12) });
+}
+
 function seed() {
-  const db = { users: [], tenants: [], members: [], vehicles: [], orders: [], fuel: [], outbox: [], moves: [], suppliers: [], places: [], citizens: [], cevents: [], caccess: [], employees: [], suggestions: [] };
+  const db = { users: [], tenants: [], members: [], vehicles: [], orders: [], fuel: [], outbox: [], moves: [], suppliers: [], places: [], citizens: [], cevents: [], caccess: [], employees: [], suggestions: [], health_units: [], health_pros: [], health_appts: [], health_notices: [], health_meds: [], health_moves: [] };
   const admin = { id: uid(), name: 'Danrlei Diegues', email: 'danrlei.diegueso@gmail.com', platform_admin: true, welcomed: true };
   const gestor = { id: uid(), name: 'Danrlei Oliveira', email: 'danrlei.oliveira@estudante.ufjf.br', welcomed: false };
   const motorista = { id: uid(), name: 'José Motorista', email: 'motorista@chacara.demo', welcomed: false };
   const helton = { id: uid(), name: 'Helton Diegues', email: 'heltondiegues@gmail.com', password: 'heltonchacara', welcomed: false };
-  db.users.push(admin, gestor, motorista, helton);
-  const chacara = { id: uid(), slug: 'chacara', name: 'Chácara', uf: 'MG', logo_url: './logos/chacara.png', ibge: '3115904', lat: -21.6728, lng: -43.2207, plan: 'free', modules: ['frotas', 'mapa'], created_at: now() };
+  const enfermeira = { id: uid(), name: 'Maria Enfermeira', email: 'saude@chacara.demo', welcomed: false };
+  db.users.push(admin, gestor, motorista, helton, enfermeira);
+  const chacara = { id: uid(), slug: 'chacara', name: 'Chácara', uf: 'MG', logo_url: './logos/chacara.png', ibge: '3115904', lat: -21.6728, lng: -43.2207, plan: 'free', modules: ['frotas', 'mapa', 'saude'], created_at: now() };
   db.tenants.push(chacara);
-  db.members.push({ user_id: helton.id, tenant_id: chacara.id, role: 'geral' }, { user_id: gestor.id, tenant_id: chacara.id, role: 'geral' }, { user_id: motorista.id, tenant_id: chacara.id, role: 'motorista' });
+  db.members.push({ user_id: helton.id, tenant_id: chacara.id, role: 'geral' }, { user_id: gestor.id, tenant_id: chacara.id, role: 'geral' }, { user_id: motorista.id, tenant_id: chacara.id, role: 'motorista' }, { user_id: enfermeira.id, tenant_id: chacara.id, role: 'saude' });
   seedFleet(db, chacara.id, motorista.id);
   [['Prefeitura Municipal (exemplo)', 'prefeitura', 'Gabinete', -21.6731, -43.2216], ['UBS Central (exemplo)', 'saude', 'Saúde', -21.6712, -43.2242],
     ['Escola Municipal (exemplo)', 'educacao', 'Educação', -21.6748, -43.2250], ['Garagem da frota (exemplo)', 'garagem', '', -21.6766, -43.2172],
     ['Pátio de obras (exemplo)', 'obras', 'Obras', -21.6790, -43.2195]]
     .forEach(([name, kind, secretaria, lat, lng]) => db.places.push({ id: uid(), tenant_id: chacara.id, name, kind, secretaria, lat, lng }));
   seedCitizens(db, chacara.id);
+  seedHealth(db, chacara.id);
   [['José Motorista', 'Motorista', 'Obras e Serviços Urbanos', 'Efetivo', '2019-03-01', 'D', 40], ['Prefeito (exemplo)', 'Prefeito Municipal', 'Gabinete', 'Agente político', '2025-01-01', 'B', 900],
    ['Maria Enfermeira (exemplo)', 'Enfermeiro(a)', 'Saúde', 'Efetivo', '2016-05-10', 'B', 400], ['Carlos Operador (exemplo)', '', 'Obras e Serviços Urbanos', 'Contratado', '2024-07-01', 'E', -10]]
     .forEach(([nome, cargo, secretaria, vinculo, desde, cnh_cat, d]) => db.employees.push({ id: uid(), tenant_id: chacara.id, nome, cargo, secretaria, vinculo, desde, ativo: true, cnh_cat, cnh_validade: daysAgo(-d).slice(0, 10), origem: 'Exemplo' }));
@@ -199,6 +238,11 @@ export const demo = {
   },
   async updateSuggestion(id, patch) { Object.assign(db.suggestions.find((x) => x.id === id), patch); save(); },
   async suggestionFileUrl(a) { return a.url || null; },
+  // Genérico (UNIsaúde e próximos módulos): listar, inserir, alterar e apagar linhas de uma tabela
+  async rows(table, tenant_id) { return (db[table] ||= []).filter((x) => x.tenant_id === tenant_id); },
+  async addRow(table, x) { const r = { id: uid(), created_at: now(), ...x }; (db[table] ||= []).push(r); save(); return r; },
+  async updateRow(table, id, patch) { const r = (db[table] || []).find((x) => x.id === id); Object.assign(r, patch); save(); return r; },
+  async delRow(table, id) { db[table] = (db[table] || []).filter((x) => x.id !== id); save(); },
   async employees(tenant_id) { return (db.employees || []).filter((x) => x.tenant_id === tenant_id).sort((a, b) => a.nome.localeCompare(b.nome)); },
   async addEmployee(x) { const e = { id: uid(), ...x }; (db.employees ||= []).push(e); save(); return e; },
   async updateEmployee(id, patch) { Object.assign(db.employees.find((x) => x.id === id), patch); save(); },
