@@ -335,3 +335,23 @@ alter table companies enable row level security;
 drop policy if exists co_all on companies;
 create policy co_all on companies for all using (is_admin() or role_in(tenant_id) = 'geral') with check (is_admin() or role_in(tenant_id) = 'geral');
 grant select, insert, update, delete on companies to authenticated;
+
+-- ===== UNInfra: funil de obras e projetos de desenvolvimento =====
+alter table members drop constraint if exists members_role_check;
+alter table members add constraint members_role_check check (role in ('geral','motorista','saude','educacao','infra'));
+create or replace function infra_ok(t uuid) returns boolean language sql stable security definer set search_path = public as
+  $$ select is_admin() or coalesce(role_in(t) in ('geral','infra'), false) $$;
+grant execute on function infra_ok(uuid) to authenticated;
+create table if not exists infra_works (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  numero text, titulo text not null, tipo text, secretaria text, local text, solicitante text, descricao text,
+  fonte text, fonte_detalhe text, orcado numeric default 0, contratado numeric default 0, empresa text, fiscal text,
+  inicio date, prazo date, prioridade text default 'media', lat double precision, lng double precision,
+  stage int default 0, closed boolean default false, cancelled boolean default false,
+  tasks jsonb default '[]', medicoes jsonb default '[]', history jsonb default '[]', created_at timestamptz default now());
+create index if not exists infra_works_tenant on infra_works (tenant_id);
+alter table infra_works enable row level security;
+drop policy if exists iw_all on infra_works;
+create policy iw_all on infra_works for all using (infra_ok(tenant_id)) with check (infra_ok(tenant_id));
+update tenants set modules = array(select distinct unnest(modules || array['infra'])) where slug = 'chacara';
+select (select modules from tenants where slug = 'chacara') as modulos, (select count(*) from infra_works) as obras;

@@ -3,7 +3,7 @@ export const MODULES = [
   { key: 'frotas', name: 'UNIfrotas', desc: 'Veículos, abastecimento e manutenção', icon: 'Truck', ready: true },
   { key: 'saude', name: 'UNIsaúde', desc: 'Agenda de consultas, farmácia e informativos', icon: 'HeartPulse', ready: true },
   { key: 'educacao', name: 'UNIeducação', desc: 'Escolas, matrículas e merenda', icon: 'GraduationCap' },
-  { key: 'infra', name: 'UNInfra', desc: 'Obras, vias e iluminação pública', icon: 'Construction' },
+  { key: 'infra', name: 'UNInfra', desc: 'Obras e projetos em etapas, da demanda à entrega', icon: 'Construction', ready: true },
   { key: 'financas', name: 'UNIfinanças', desc: 'Orçamento, despesas e receitas', icon: 'Landmark' },
   { key: 'social', name: 'UNIsocial', desc: 'Assistência social e programas', icon: 'HandHeart' },
   { key: 'mapa', name: 'UNImapa', desc: 'Mapa da cidade, prédios, clima e IBGE', icon: 'Map', ready: true },
@@ -19,6 +19,7 @@ export const ROLES = {
   motorista: { label: 'Motorista', modules: ['frotas'] },
   saude: { label: 'Saúde', modules: ['saude'] },
   educacao: { label: 'Educação', modules: ['educacao'] },
+  infra: { label: 'Obras e infraestrutura', modules: ['infra'] },
 };
 export const isGeral = (role) => role === 'geral';
 
@@ -42,3 +43,16 @@ export const canSee = (role, moduleKey) => {
   const m = ROLES[role]?.modules || [];
   return m.includes('*') || m.includes(moduleKey);
 };
+
+// UNInfra: funil de obras e projetos de desenvolvimento (fluxo da Lei 14.133 resumido em 6 etapas).
+export const INFRA_STAGES = [
+  { name: 'Demanda', tasks: ['Demanda registrada (quem pediu, onde e por quê)', 'Estudo técnico preliminar (ETP)', 'Previsão no PPA / LOA (dotação orçamentária)'] },
+  { name: 'Projeto', tasks: ['Levantamento de campo (topografia / sondagem)', 'Projeto básico ou executivo', 'Orçamento (SINAPI) com ART / RRT', 'Licenças necessárias (ambiental, alvará)'] },
+  { name: 'Recursos', tasks: ['Fonte de recurso definida', 'Convênio / emenda formalizado ou reserva orçamentária', 'Contrapartida do município garantida'] },
+  { name: 'Licitação', tasks: ['Edital publicado (PNCP)', 'Licitação homologada', 'Contrato assinado e publicado'] },
+  { name: 'Execução', tasks: ['Ordem de serviço emitida', 'Fiscal da obra designado', 'Medições registradas', 'Diário de obra e relatório fotográfico'] },
+  { name: 'Entrega', tasks: ['Termo de recebimento provisório', 'Termo de recebimento definitivo', 'Prestação de contas (convênio / Transferegov)', 'Pagamento final'] },
+];
+export const INFRA_TYPES = ['Pavimentação', 'Drenagem', 'Estrada rural', 'Ponte / bueiro', 'Prédio público', 'Reforma', 'Praça / lazer', 'Iluminação pública', 'Saneamento', 'Habitação', 'Projeto de desenvolvimento', 'Outro'];
+export const INFRA_FONTES = ['Recurso próprio', 'Emenda parlamentar', 'Convênio estadual', 'Convênio federal', 'Financiamento', 'A definir'];
+export const infraTasks = () => INFRA_STAGES.flatMap((s, stage) => s.tasks.map((label, i) => ({ id: `${stage}-${i}`, stage, label, done: false })));

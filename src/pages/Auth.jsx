@@ -78,6 +78,7 @@ export default function Auth({ onAuthed }) {
                 <button type="button" className="btn sm" onClick={() => quick('danrlei.oliveira@estudante.ufjf.br')}>Gestor de Chácara</button>
                 <button type="button" className="btn sm" onClick={() => quick('motorista@chacara.demo')}>Motorista</button>
                 <button type="button" className="btn sm" onClick={() => quick('saude@chacara.demo')}>Saúde</button>
+                <button type="button" className="btn sm" onClick={() => quick('obras@chacara.demo')}>Obras</button>
                 <button type="button" className="btn sm" onClick={() => quick('danrlei.diegueso@gmail.com')}>Admin</button>
               </div>
             </div>

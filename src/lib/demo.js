@@ -1,8 +1,8 @@
 // Adaptador de DEMONSTRAÇÃO: guarda tudo no navegador (localStorage).
 // Tem as mesmas funções do adaptador Supabase (supa.js), então as telas não mudam.
-import { STAGES } from './catalog';
+import { STAGES, infraTasks } from './catalog';
 
-const KEY = 'unicidade-demo-v11';
+const KEY = 'unicidade-demo-v12';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => new Date().toISOString();
 const daysAgo = (d) => new Date(Date.now() - d * 864e5).toISOString();
@@ -71,6 +71,33 @@ export const HEALTH_UNITS_CHACARA = [
   { nome: 'Farmácia de Minas José Miguel Mansur', tipo: 'Farmácia', cnes: '', endereco: 'Centro', telefone: '', horario: 'Seg a sex' },
 ];
 
+
+// Obras de exemplo do UNInfra (fictícias, marcadas como exemplo)
+export const INFRA_EXEMPLOS = [
+  // titulo, tipo, local, fonte, orcado, contratado, stage, prioridade, prazoDias, lat, lng, medicoes [valor,pct,diasAtras]
+  ['Calçamento da Rua São José (exemplo)', 'Pavimentação', 'Centro', 'Emenda parlamentar', 480000, 452300, 4, 'alta', 45, -21.6736, -43.2228, [[120000, 25, 40], [98000, 46, 12]]],
+  ['Reforma da Escola Municipal (exemplo)', 'Reforma', 'Centro', 'Convênio estadual', 310000, 0, 3, 'alta', 120, -21.6748, -43.2250, []],
+  ['Ponte da estrada do Barreiro (exemplo)', 'Ponte / bueiro', 'Zona rural', 'Recurso próprio', 220000, 0, 1, 'media', 200, -21.6835, -43.2120, []],
+  ['Drenagem da Rua das Flores (exemplo)', 'Drenagem', 'Bairro Novo', 'A definir', 150000, 0, 0, 'media', null, -21.6700, -43.2180, []],
+  ['Praça e academia ao ar livre (exemplo)', 'Praça / lazer', 'Centro', 'Convênio federal', 260000, 0, 2, 'baixa', 240, -21.6722, -43.2199, []],
+  ['Iluminação LED na avenida (exemplo)', 'Iluminação pública', 'Avenida principal', 'Recurso próprio', 95000, 91000, 4, 'media', -10, -21.6760, -43.2210, [[40000, 40, 50]]],
+  ['Cascalhamento de estradas rurais (exemplo)', 'Estrada rural', 'Zona rural', 'Recurso próprio', 130000, 127500, 5, 'media', 20, -21.6880, -43.2290, [[63000, 50, 70], [64500, 100, 25]]],
+  ['Distrito industrial / atração de empresas (exemplo)', 'Projeto de desenvolvimento', 'Saída para Juiz de Fora', 'A definir', 0, 0, 0, 'baixa', null, -21.6650, -43.2150, []],
+];
+function seedInfra(db, tenant_id) {
+  const ano = new Date().getFullYear();
+  INFRA_EXEMPLOS.forEach(([titulo, tipo, local, fonte, orcado, contratado, stage, prioridade, prazo, lat, lng, meds], i) => {
+    const tasks = infraTasks().map((t) => ({ ...t, done: t.stage < stage || (t.stage === stage && t.id.endsWith('-0')) }));
+    const history = [{ at: daysAgo(90 - i * 5), text: 'Obra cadastrada na etapa 1 · Demanda', by: 'Equipe (exemplo)' }];
+    for (let k = 1; k <= stage; k++) history.push({ at: daysAgo(80 - k * 12 - i), text: `Etapa: ${['Demanda', 'Projeto', 'Recursos', 'Licitação', 'Execução', 'Entrega'][k]}`, by: 'Equipe (exemplo)' });
+    const medicoes = meds.map(([valor, pct, d], j) => ({ id: `m${i}${j}`, data: daysAgo(d).slice(0, 10), valor, pct, obs: `Boletim de medição nº ${j + 1}` }));
+    medicoes.forEach((m) => history.push({ at: m.data + 'T12:00:00Z', text: `Medição: R$ ${m.valor.toLocaleString('pt-BR')} · ${m.pct}% físico`, by: 'Fiscal (exemplo)' }));
+    db.infra_works.push({ id: uid(), tenant_id, numero: `${ano}/${String(i + 1).padStart(3, '0')}`, titulo, tipo, local, fonte, orcado, contratado, stage, prioridade,
+      prazo: prazo == null ? null : daysAgo(-prazo).slice(0, 10), lat, lng, secretaria: 'Obras e Serviços Urbanos', empresa: contratado ? 'Construtora Exemplo Ltda' : '',
+      descricao: '', solicitante: '', closed: false, cancelled: false, tasks, medicoes, history, created_at: daysAgo(90 - i * 5) });
+  });
+}
+
 function seedHealth(db, tenant_id) {
   const t = new Date(); while ([0, 6].includes(t.getDay())) t.setDate(t.getDate() + 1); // próximo dia útil
   const today = t.toLocaleDateString('sv-SE');
@@ -100,16 +127,17 @@ function seedHealth(db, tenant_id) {
 }
 
 function seed() {
-  const db = { users: [], tenants: [], members: [], vehicles: [], orders: [], fuel: [], outbox: [], moves: [], suppliers: [], places: [], citizens: [], cevents: [], caccess: [], employees: [], suggestions: [], health_units: [], health_pros: [], health_appts: [], health_notices: [], health_meds: [], health_moves: [] };
+  const db = { users: [], tenants: [], members: [], vehicles: [], orders: [], fuel: [], outbox: [], moves: [], suppliers: [], places: [], citizens: [], cevents: [], caccess: [], employees: [], suggestions: [], health_units: [], health_pros: [], health_appts: [], health_notices: [], health_meds: [], health_moves: [], infra_works: [] };
   const admin = { id: uid(), name: 'Danrlei Diegues', email: 'danrlei.diegueso@gmail.com', platform_admin: true, welcomed: true };
   const gestor = { id: uid(), name: 'Danrlei Oliveira', email: 'danrlei.oliveira@estudante.ufjf.br', welcomed: false };
   const motorista = { id: uid(), name: 'José Motorista', email: 'motorista@chacara.demo', welcomed: false };
   const helton = { id: uid(), name: 'Helton Diegues', email: 'heltondiegues@gmail.com', password: 'heltonchacara', welcomed: false };
   const enfermeira = { id: uid(), name: 'Maria Enfermeira', email: 'saude@chacara.demo', welcomed: false };
-  db.users.push(admin, gestor, motorista, helton, enfermeira);
-  const chacara = { id: uid(), slug: 'chacara', name: 'Chácara', uf: 'MG', logo_url: './logos/chacara.png', ibge: '3115904', lat: -21.6728, lng: -43.2207, plan: 'free', modules: ['frotas', 'mapa', 'saude'], created_at: now() };
+  const engenheiro = { id: uid(), name: 'Paulo Engenheiro', email: 'obras@chacara.demo', welcomed: false };
+  db.users.push(admin, gestor, motorista, helton, enfermeira, engenheiro);
+  const chacara = { id: uid(), slug: 'chacara', name: 'Chácara', uf: 'MG', logo_url: './logos/chacara.png', ibge: '3115904', lat: -21.6728, lng: -43.2207, plan: 'free', modules: ['frotas', 'mapa', 'saude', 'infra'], created_at: now() };
   db.tenants.push(chacara);
-  db.members.push({ user_id: helton.id, tenant_id: chacara.id, role: 'geral' }, { user_id: gestor.id, tenant_id: chacara.id, role: 'geral' }, { user_id: motorista.id, tenant_id: chacara.id, role: 'motorista' }, { user_id: enfermeira.id, tenant_id: chacara.id, role: 'saude' });
+  db.members.push({ user_id: helton.id, tenant_id: chacara.id, role: 'geral' }, { user_id: gestor.id, tenant_id: chacara.id, role: 'geral' }, { user_id: motorista.id, tenant_id: chacara.id, role: 'motorista' }, { user_id: enfermeira.id, tenant_id: chacara.id, role: 'saude' }, { user_id: engenheiro.id, tenant_id: chacara.id, role: 'infra' });
   seedFleet(db, chacara.id, motorista.id);
   [['Prefeitura Municipal (exemplo)', 'prefeitura', 'Gabinete', -21.6731, -43.2216], ['UBS Central (exemplo)', 'saude', 'Saúde', -21.6712, -43.2242],
     ['Escola Municipal (exemplo)', 'educacao', 'Educação', -21.6748, -43.2250], ['Garagem da frota (exemplo)', 'garagem', '', -21.6766, -43.2172],
@@ -117,6 +145,7 @@ function seed() {
     .forEach(([name, kind, secretaria, lat, lng]) => db.places.push({ id: uid(), tenant_id: chacara.id, name, kind, secretaria, lat, lng }));
   seedCitizens(db, chacara.id);
   seedHealth(db, chacara.id);
+  seedInfra(db, chacara.id);
   [['José Motorista', 'Motorista', 'Obras e Serviços Urbanos', 'Efetivo', '2019-03-01', 'D', 40], ['Prefeito (exemplo)', 'Prefeito Municipal', 'Gabinete', 'Agente político', '2025-01-01', 'B', 900],
    ['Maria Enfermeira (exemplo)', 'Enfermeiro(a)', 'Saúde', 'Efetivo', '2016-05-10', 'B', 400], ['Carlos Operador (exemplo)', '', 'Obras e Serviços Urbanos', 'Contratado', '2024-07-01', 'E', -10]]
     .forEach(([nome, cargo, secretaria, vinculo, desde, cnh_cat, d]) => db.employees.push({ id: uid(), tenant_id: chacara.id, nome, cargo, secretaria, vinculo, desde, ativo: true, cnh_cat, cnh_validade: daysAgo(-d).slice(0, 10), origem: 'Exemplo' }));
