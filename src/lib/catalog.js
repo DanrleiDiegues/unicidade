@@ -44,15 +44,12 @@ export const canSee = (role, moduleKey) => {
   return m.includes('*') || m.includes(moduleKey);
 };
 
-// UNInfra: funil de obras e projetos de desenvolvimento (fluxo da Lei 14.133 resumido em 6 etapas).
+// UNInfra: acompanhamento simples de obras e projetos, em 4 etapas com linguagem do dia a dia.
 export const INFRA_STAGES = [
-  { name: 'Demanda', tasks: ['Demanda registrada (quem pediu, onde e por quê)', 'Estudo técnico preliminar (ETP)', 'Previsão no PPA / LOA (dotação orçamentária)'] },
-  { name: 'Projeto', tasks: ['Levantamento de campo (topografia / sondagem)', 'Projeto básico ou executivo', 'Orçamento (SINAPI) com ART / RRT', 'Licenças necessárias (ambiental, alvará)'] },
-  { name: 'Recursos', tasks: ['Fonte de recurso definida', 'Convênio / emenda formalizado ou reserva orçamentária', 'Contrapartida do município garantida'] },
-  { name: 'Licitação', tasks: ['Edital publicado (PNCP)', 'Licitação homologada', 'Contrato assinado e publicado'] },
-  { name: 'Execução', tasks: ['Ordem de serviço emitida', 'Fiscal da obra designado', 'Medições registradas', 'Diário de obra e relatório fotográfico'] },
-  { name: 'Entrega', tasks: ['Termo de recebimento provisório', 'Termo de recebimento definitivo', 'Prestação de contas (convênio / Transferegov)', 'Pagamento final'] },
+  { name: 'Planejada', desc: 'Ideia aprovada, projeto e dinheiro sendo organizados', emoji: '📝' },
+  { name: 'Contratando', desc: 'Licitação ou contratação da empresa', emoji: '📄' },
+  { name: 'Em obra', desc: 'Obra acontecendo na rua', emoji: '🚧' },
+  { name: 'Concluída', desc: 'Obra entregue à população', emoji: '✅' },
 ];
-export const INFRA_TYPES = ['Pavimentação', 'Drenagem', 'Estrada rural', 'Ponte / bueiro', 'Prédio público', 'Reforma', 'Praça / lazer', 'Iluminação pública', 'Saneamento', 'Habitação', 'Projeto de desenvolvimento', 'Outro'];
-export const INFRA_FONTES = ['Recurso próprio', 'Emenda parlamentar', 'Convênio estadual', 'Convênio federal', 'Financiamento', 'A definir'];
-export const infraTasks = () => INFRA_STAGES.flatMap((s, stage) => s.tasks.map((label, i) => ({ id: `${stage}-${i}`, stage, label, done: false })));
+export const INFRA_TYPES = ['Calçamento / asfalto', 'Estrada rural', 'Ponte / bueiro', 'Drenagem', 'Prédio público', 'Reforma', 'Praça / lazer', 'Iluminação', 'Saneamento', 'Projeto de desenvolvimento', 'Outro'];
+export const INFRA_FONTES = ['Prefeitura', 'Emenda parlamentar', 'Governo do Estado', 'Governo Federal', 'A definir'];

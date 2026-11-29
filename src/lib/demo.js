@@ -1,8 +1,8 @@
 // Adaptador de DEMONSTRAÇÃO: guarda tudo no navegador (localStorage).
 // Tem as mesmas funções do adaptador Supabase (supa.js), então as telas não mudam.
-import { STAGES, infraTasks } from './catalog';
+import { STAGES } from './catalog';
 
-const KEY = 'unicidade-demo-v12';
+const KEY = 'unicidade-demo-v13';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => new Date().toISOString();
 const daysAgo = (d) => new Date(Date.now() - d * 864e5).toISOString();
@@ -72,29 +72,26 @@ export const HEALTH_UNITS_CHACARA = [
 ];
 
 
-// Obras de exemplo do UNInfra (fictícias, marcadas como exemplo)
-export const INFRA_EXEMPLOS = [
-  // titulo, tipo, local, fonte, orcado, contratado, stage, prioridade, prazoDias, lat, lng, medicoes [valor,pct,diasAtras]
-  ['Calçamento da Rua São José (exemplo)', 'Pavimentação', 'Centro', 'Emenda parlamentar', 480000, 452300, 4, 'alta', 45, -21.6736, -43.2228, [[120000, 25, 40], [98000, 46, 12]]],
-  ['Reforma da Escola Municipal (exemplo)', 'Reforma', 'Centro', 'Convênio estadual', 310000, 0, 3, 'alta', 120, -21.6748, -43.2250, []],
-  ['Ponte da estrada do Barreiro (exemplo)', 'Ponte / bueiro', 'Zona rural', 'Recurso próprio', 220000, 0, 1, 'media', 200, -21.6835, -43.2120, []],
-  ['Drenagem da Rua das Flores (exemplo)', 'Drenagem', 'Bairro Novo', 'A definir', 150000, 0, 0, 'media', null, -21.6700, -43.2180, []],
-  ['Praça e academia ao ar livre (exemplo)', 'Praça / lazer', 'Centro', 'Convênio federal', 260000, 0, 2, 'baixa', 240, -21.6722, -43.2199, []],
-  ['Iluminação LED na avenida (exemplo)', 'Iluminação pública', 'Avenida principal', 'Recurso próprio', 95000, 91000, 4, 'media', -10, -21.6760, -43.2210, [[40000, 40, 50]]],
-  ['Cascalhamento de estradas rurais (exemplo)', 'Estrada rural', 'Zona rural', 'Recurso próprio', 130000, 127500, 5, 'media', 20, -21.6880, -43.2290, [[63000, 50, 70], [64500, 100, 25]]],
-  ['Distrito industrial / atração de empresas (exemplo)', 'Projeto de desenvolvimento', 'Saída para Juiz de Fora', 'A definir', 0, 0, 0, 'baixa', null, -21.6650, -43.2150, []],
+// Obras de exemplo do UNInfra (fictícias, marcadas como exemplo). Etapas: 0 Planejada, 1 Contratando, 2 Em obra, 3 Concluída
+const INFRA_EXEMPLOS = [
+  // titulo, tipo, local, fonte, valor, etapa, prazo (dias a partir de hoje), lat, lng, atualizações [texto, %, dias atrás]
+  ['Calçamento da Rua São José (exemplo)', 'Calçamento / asfalto', 'Centro', 'Emenda parlamentar', 452300, 2, 45, -21.6736, -43.2228, [['Base e sub-base prontas', 25, 40], ['Começou o assentamento dos bloquetes', 46, 6]]],
+  ['Reforma da Escola Municipal (exemplo)', 'Reforma', 'Centro', 'Governo do Estado', 310000, 1, 120, -21.6748, -43.2250, []],
+  ['Ponte da estrada do Barreiro (exemplo)', 'Ponte / bueiro', 'Zona rural', 'Prefeitura', 220000, 0, 200, -21.6835, -43.2120, []],
+  ['Drenagem da Rua das Flores (exemplo)', 'Drenagem', 'Bairro Novo', 'A definir', 150000, 0, null, -21.6700, -43.2180, []],
+  ['Praça e academia ao ar livre (exemplo)', 'Praça / lazer', 'Centro', 'Governo Federal', 260000, 1, 240, -21.6722, -43.2199, []],
+  ['Iluminação LED na avenida (exemplo)', 'Iluminação', 'Avenida principal', 'Prefeitura', 91000, 2, -10, -21.6760, -43.2210, [['Postes da primeira quadra trocados', 40, 50]]],
+  ['Cascalhamento de estradas rurais (exemplo)', 'Estrada rural', 'Zona rural', 'Prefeitura', 127500, 3, 20, -21.6880, -43.2290, [['Metade das estradas pronta', 50, 70]]],
+  ['Distrito industrial (exemplo)', 'Projeto de desenvolvimento', 'Saída para Juiz de Fora', 'A definir', 0, 0, null, -21.6650, -43.2150, []],
 ];
 function seedInfra(db, tenant_id) {
-  const ano = new Date().getFullYear();
-  INFRA_EXEMPLOS.forEach(([titulo, tipo, local, fonte, orcado, contratado, stage, prioridade, prazo, lat, lng, meds], i) => {
-    const tasks = infraTasks().map((t) => ({ ...t, done: t.stage < stage || (t.stage === stage && t.id.endsWith('-0')) }));
-    const history = [{ at: daysAgo(90 - i * 5), text: 'Obra cadastrada na etapa 1 · Demanda', by: 'Equipe (exemplo)' }];
-    for (let k = 1; k <= stage; k++) history.push({ at: daysAgo(80 - k * 12 - i), text: `Etapa: ${['Demanda', 'Projeto', 'Recursos', 'Licitação', 'Execução', 'Entrega'][k]}`, by: 'Equipe (exemplo)' });
-    const medicoes = meds.map(([valor, pct, d], j) => ({ id: `m${i}${j}`, data: daysAgo(d).slice(0, 10), valor, pct, obs: `Boletim de medição nº ${j + 1}` }));
-    medicoes.forEach((m) => history.push({ at: m.data + 'T12:00:00Z', text: `Medição: R$ ${m.valor.toLocaleString('pt-BR')} · ${m.pct}% físico`, by: 'Fiscal (exemplo)' }));
-    db.infra_works.push({ id: uid(), tenant_id, numero: `${ano}/${String(i + 1).padStart(3, '0')}`, titulo, tipo, local, fonte, orcado, contratado, stage, prioridade,
-      prazo: prazo == null ? null : daysAgo(-prazo).slice(0, 10), lat, lng, secretaria: 'Obras e Serviços Urbanos', empresa: contratado ? 'Construtora Exemplo Ltda' : '',
-      descricao: '', solicitante: '', closed: false, cancelled: false, tasks, medicoes, history, created_at: daysAgo(90 - i * 5) });
+  const nomes = ['Planejada', 'Contratando', 'Em obra', 'Concluída'];
+  INFRA_EXEMPLOS.forEach(([titulo, tipo, local, fonte, orcado, stage, prazo, lat, lng, us], i) => {
+    const history = [{ at: daysAgo(90 - i * 5), text: 'Obra cadastrada como Planejada', by: 'Equipe (exemplo)' }];
+    for (let k = 1; k <= stage; k++) history.push({ at: daysAgo(80 - k * 20 - i), text: `Etapa: ${nomes[k]}`, by: 'Equipe (exemplo)' });
+    const medicoes = us.map(([texto, pct, d], j) => ({ id: `u${i}${j}`, at: daysAgo(d), data: daysAgo(d).slice(0, 10), texto, pct }));
+    db.infra_works.push({ id: uid(), tenant_id, titulo, tipo, local, fonte, orcado, stage, prazo: prazo == null ? null : daysAgo(-prazo).slice(0, 10), lat, lng,
+      empresa: stage >= 2 ? 'Construtora Exemplo Ltda' : '', closed: stage === 3, cancelled: false, tasks: [], medicoes, history, created_at: daysAgo(90 - i * 5) });
   });
 }
 

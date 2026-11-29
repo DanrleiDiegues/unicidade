@@ -649,9 +649,10 @@ button.in-card { cursor: pointer; } button.in-card:hover { box-shadow: inset 0 0
 .in-rede .dim { opacity: .12; } .in-rede .gn { cursor: pointer; }
 
 /* UNInfra */
-.if-etapas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.if-etapas div { padding: 10px 8px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--line); border-top: 3px solid var(--c); display: grid; gap: 2px; }
-.if-etapas b { font-size: 20px; } .if-etapas small { color: var(--muted); font-size: 11.5px; }
+.if-etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.if-etapas div { position: relative; padding: 14px 16px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--line); border-top: 3px solid var(--c); display: grid; gap: 2px; }
+.if-etapas b { font-size: 28px; } .if-etapas small { color: var(--muted); font-size: 13px; }
+.if-emo { position: absolute; right: 14px; top: 12px; font-size: 22px; }
 .if-bar { display: grid; grid-template-columns: 140px 1fr auto; gap: 10px; align-items: center; font-size: 13px; margin: 6px 0; }
 .if-bar b { font-size: 13px; }
 .if-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
@@ -663,4 +664,14 @@ button.in-card { cursor: pointer; } button.in-card:hover { box-shadow: inset 0 0
 .if-nums > div { padding: 10px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--line); display: grid; gap: 3px; }
 .if-nums small { color: var(--muted); font-size: 11.5px; } .if-nums b { font-size: 15px; }
 .if-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 700px) { .if-etapas { grid-template-columns: repeat(3, 1fr); } .if-nums, .if-form { grid-template-columns: 1fr 1fr; } .if-bar { grid-template-columns: 100px 1fr auto; } }
+@media (max-width: 700px) { .if-etapas { grid-template-columns: repeat(2, 1fr); } .if-kpis { grid-template-columns: 1fr !important; } .if-steps b { font-size: 11px; } .if-nums, .if-form { grid-template-columns: 1fr 1fr; } .if-bar { grid-template-columns: 100px 1fr auto; } }
+.if-kpis { grid-template-columns: repeat(3, 1fr) !important; }
+.if-kanban { grid-template-columns: repeat(4, minmax(200px, 1fr)); }
+.if-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 6px; }
+.if-steps button { display: grid; gap: 2px; justify-items: center; padding: 10px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--glass-strong); cursor: pointer; color: var(--muted); font: inherit; }
+.if-steps button span { font-size: 20px; opacity: .5; } .if-steps button b { font-size: 13px; font-weight: 600; }
+.if-steps button.feito { border-color: color-mix(in srgb, var(--c) 40%, transparent); color: var(--text); } .if-steps button.feito span { opacity: .8; }
+.if-steps button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--glass-strong)); color: var(--text); } .if-steps button.on span { opacity: 1; }
+.if-alerta { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad); font-size: 13px; }
+.if-pronto { display: flex; gap: 12px; align-items: center; margin: 14px 0 10px; } .if-pronto .bar { flex: 1; height: 10px; } .if-pronto b { white-space: nowrap; }
+.if-post { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line); margin-bottom: 12px; }
