@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutGrid, Truck, HeartPulse, Shield, Sun, CloudFog, LogOut, Map as MapIcon, Users, BadgeCheck } from 'lucide-react';
+import { LayoutGrid, Truck, HeartPulse, Radar, Shield, Sun, CloudFog, LogOut, Map as MapIcon, Users, BadgeCheck } from 'lucide-react';
 import { api } from './lib/api';
 import { canSee, ROLES, isGeral } from './lib/catalog';
 import { Backdrop, Brand, initials, Splash } from './ui';
@@ -13,6 +13,7 @@ import { TourBotao } from './pages/Tour';
 import { InstalarBotao } from './pages/Instalar';
 import Frotas from './pages/Frotas';
 import Saude from './pages/Saude';
+import Inteligencia from './pages/Intel';
 import Motorista from './pages/Motorista';
 import Admin from './pages/Admin';
 
@@ -42,7 +43,7 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
   async function openModule(k) {
-    if (['cidadaos', 'func', 'hub'].includes(k)) return setView(k);
+    if (['cidadaos', 'func', 'hub', 'intel'].includes(k)) return setView(k);
     const cur = (session.user.platform_admin ? allTenants.find((t) => t.id === tenantId) : session.memberships.find((x) => x.tenant_id === tenantId)?.tenant);
     if (['frotas', 'mapa', 'saude'].includes(k)) {
       if (!cur?.modules?.includes(k)) {
@@ -88,6 +89,7 @@ export default function App() {
         )}
         <nav className="pill-nav glass">
           {m && isGeral(role) && <button data-tour="hub" className={view === 'hub' ? 'on' : ''} onClick={() => setView('hub')}><LayoutGrid size={15} />Visão geral</button>}
+          {m && isGeral(role) && <button data-tour="intel" className={view === 'intel' ? 'on' : ''} onClick={() => setView('intel')}><Radar size={15} />Inteligência</button>}
           {m && isGeral(role) && m.tenant.modules?.includes('mapa') && <button data-tour="mapa" className={view === 'mapa' ? 'on' : ''} onClick={() => setView('mapa')}><MapIcon size={15} />Mapa</button>}
           {m && isGeral(role) && <button data-tour="cidadaos" className={view === 'cidadaos' ? 'on' : ''} onClick={() => setView('cidadaos')}><Users size={15} />Cidadãos</button>}
           {m && isGeral(role) && <button data-tour="func" className={view === 'func' ? 'on' : ''} onClick={() => setView('func')}><BadgeCheck size={15} />Funcionários</button>}
@@ -117,6 +119,7 @@ export default function App() {
       <main className="page">
         {view === 'admin' && isAdmin && <Admin notify={notify} onOpenTenant={openTenant} refresh={async () => setAllTenants(await api.tenants())} />}
         {view === 'hub' && m && isGeral(role) && <Hub tenant={m.tenant} user={session.user} onOpen={openModule} />}
+        {view === 'intel' && m && isGeral(role) && <Inteligencia tenant={m.tenant} onOpen={openModule} />}
         {view === 'func' && m && isGeral(role) && <Funcionarios tenant={m.tenant} notify={notify} />}
         {view === 'cidadaos' && m && isGeral(role) && <Cidadaos tenant={m.tenant} user={session.user} notify={notify} />}
         {view === 'mapa' && m && isGeral(role) && <Mapa tenant={m.tenant} role={role} notify={notify} onOpenFrotas={() => setView('frotas')} />}

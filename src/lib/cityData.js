@@ -110,3 +110,31 @@ export const uvTxt = (v) => (v == null ? '—' : v < 3 ? 'Baixo' : v < 6 ? 'Mode
 // Variação percentual entre dois valores e crescimento médio ao ano
 export const varPct = (de, para) => (de && para != null ? ((para - de) / de) * 100 : null);
 export const cagr = (de, para, anos) => (de && para && anos > 0 ? (Math.pow(para / de, 1 / anos) - 1) * 100 : null);
+
+// Região imediata do IBGE (ex.: Juiz de Fora) e seus municípios
+export function regiaoImediata(code) {
+  return cached(`uc-ri-${code}`, 30 * 864e5, async () => {
+    const m = await get(`${IBGE}/v1/localidades/municipios/${code}`);
+    const ri = m['regiao-imediata'];
+    const mun = await get(`${IBGE}/v1/localidades/regioes-imediatas/${ri.id}/municipios`);
+    return { id: ri.id, nome: ri.nome, municipios: mun.map((x) => ({ id: String(x.id), nome: x.nome })) };
+  });
+}
+// Indicadores do IBGE para todos os municípios da região (uma chamada só)
+export function ibgeRegiao(code) {
+  return cached(`uc-ibge-reg-${code}`, 864e5, async () => {
+    const ri = await regiaoImediata(code);
+    const r = await get(`${IBGE}/v1/pesquisas/indicadores/${IBGE_IND.map((x) => x[0]).join('|')}/resultados/${ri.municipios.map((m) => m.id).join('|')}`);
+    const num = (v) => Number(String(v).replace(',', '.'));
+    const municipios = ri.municipios.map((m) => {
+      const ind = {};
+      r.forEach((x) => {
+        const res = x.res.find((y) => m.id.startsWith(y.localidade))?.res || {};
+        ind[x.id] = Object.fromEntries(Object.entries(res).map(([a, v]) => [a, num(v)]).filter(([, v]) => v && !isNaN(v)));
+      });
+      return { ...m, ind };
+    });
+    return { nome: ri.nome, municipios };
+  });
+}
+export const ultimo = (serie = {}) => { const a = Object.keys(serie).sort(); return a.length ? { ano: a[a.length - 1], valor: serie[a[a.length - 1]] } : { ano: null, valor: null }; };
