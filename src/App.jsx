@@ -119,7 +119,7 @@ export default function App() {
       <main className="page">
         {view === 'admin' && isAdmin && <Admin notify={notify} onOpenTenant={openTenant} refresh={async () => setAllTenants(await api.tenants())} />}
         {view === 'hub' && m && isGeral(role) && <Hub tenant={m.tenant} user={session.user} onOpen={openModule} />}
-        {view === 'intel' && m && isGeral(role) && <Inteligencia tenant={m.tenant} onOpen={openModule} />}
+        {view === 'intel' && m && isGeral(role) && <Inteligencia tenant={m.tenant} onOpen={openModule} notify={notify} />}
         {view === 'func' && m && isGeral(role) && <Funcionarios tenant={m.tenant} notify={notify} />}
         {view === 'cidadaos' && m && isGeral(role) && <Cidadaos tenant={m.tenant} user={session.user} notify={notify} />}
         {view === 'mapa' && m && isGeral(role) && <Mapa tenant={m.tenant} role={role} notify={notify} onOpenFrotas={() => setView('frotas')} />}

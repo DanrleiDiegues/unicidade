@@ -612,3 +612,38 @@ button.in-card { cursor: pointer; } button.in-card:hover { box-shadow: inset 0 0
 @media (max-width: 980px) { .in-top, .in-two { grid-template-columns: minmax(0, 1fr); } .in-rk { grid-template-columns: 22px minmax(90px, 1fr) 1fr 70px; } }
 @media (min-width: 901px) and (max-width: 1600px) { .who-txt { display: none; } .pill-nav button { padding: 8px 9px; font-size: 13.5px; } }
 @media (min-width: 901px) and (max-width: 1500px) { .topbar .brand-word { display: none; } }
+
+/* ---------- Fontes abertas da inteligência ---------- */
+.in-fonte { display: block; margin-top: 10px; font-size: 11.5px; line-height: 1.45; }
+.in-load { display: flex; gap: 8px; align-items: center; }
+.spin { animation: uc-spin 1s linear infinite; } @keyframes uc-spin { to { transform: rotate(360deg); } }
+.in-min { display: grid; gap: 4px; margin-bottom: 14px; }
+.in-min-t { display: flex; justify-content: space-between; align-items: baseline; }
+.in-min-t span { font-size: 20px; font-weight: 600; } .in-min-t span small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.in-min-t .ok { color: #15803d; } .in-min-t .bad { color: var(--bad); }
+.in-min-bar { position: relative; height: 10px; border-radius: 99px; background: rgba(148,163,184,.18); }
+.in-min-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; } .in-min-bar i.ok { background: #16a34a; } .in-min-bar i.bad { background: #dc2626; }
+.in-min-bar span { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); opacity: .6; }
+.in-fx { display: grid; gap: 6px; }
+.in-fx > div { display: grid; grid-template-columns: minmax(110px, 150px) 1fr 82px 38px; gap: 8px; align-items: center; font-size: 13px; }
+.in-fx .barra { height: 10px; border-radius: 99px; background: rgba(148,163,184,.15); overflow: hidden; } .in-fx .barra i { display: block; height: 100%; border-radius: 99px; background: #2563eb; }
+.in-fx b { text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; } .in-fx small { color: var(--muted); text-align: right; }
+.in-anos { display: flex; gap: 12px; height: 170px; }
+.in-anos > div { flex: 1; display: grid; grid-template-rows: 1fr auto auto; gap: 2px; text-align: center; }
+.in-anos .cols { display: flex; gap: 4px; align-items: flex-end; justify-content: center; }
+.in-anos .cols i { width: 38%; border-radius: 5px 5px 0 0; } .in-anos i.rec { background: #2563eb; } .in-anos i.desp { background: #94a3b8; }
+.in-anos small { font-size: 11px; }
+.in-radar { padding: 12px; border-radius: 14px; background: rgba(37,99,235,.06); margin-bottom: 12px; }
+.in-emp { display: grid; gap: 3px; max-height: 560px; overflow: auto; }
+.in-emp-i { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 0; background: transparent; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.in-emp-i:hover { background: rgba(148,163,184,.12); } .in-emp-i.on { background: rgba(37,99,235,.1); }
+.in-emp-i .grow { flex: 1; display: grid; min-width: 0; } .in-emp-i b { font-size: 13px; } .in-emp-i small { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.in-ficha { display: grid; gap: 2px; }
+.in-kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin-top: 10px; font-size: 13px; } .in-kv span { color: var(--muted); }
+.in-socio { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; } .in-socio small { color: var(--muted); }
+.in-rede { width: 100%; height: auto; }
+.in-rede .lk { stroke: #94a3b8; opacity: .45; } .in-rede .lk.soc { stroke-dasharray: 3 3; stroke-width: 1; } .in-rede .lk.comp { stroke: #d97706; opacity: .9; stroke-width: 1.6; }
+.in-rede .nd.pref { fill: #0f172a; } .in-rede .nd.forn { fill: #2563eb; opacity: .85; cursor: pointer; } .in-rede .nd.forn.al { fill: #dc2626; } .in-rede .nd.forn.bad { fill: #7f1d1d; }
+.in-rede .nd.soc { fill: #94a3b8; } .in-rede .nd.soc.comp { fill: #d97706; } .in-rede .nd.soc.serv { fill: #dc2626; }
+.in-rede .tx { font-size: 10px; fill: var(--muted); } .in-rede .tx.b { fill: #fff; font-weight: 600; font-size: 10.5px; } .in-rede .tx.s { font-size: 9px; }
+.in-rede .dim { opacity: .12; } .in-rede .gn { cursor: pointer; }

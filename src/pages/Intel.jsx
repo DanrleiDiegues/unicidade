@@ -9,6 +9,7 @@ import {
   Trophy, Activity, Thermometer, Building2,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { Financas, Contratos, Fornecedores, Empresas } from './IntelFontes';
 import { Modal, brl } from '../ui';
 import {
   fmtNum, varPct, cagr, qualidadeAr, aqiTxt, uvTxt, clima, ibgeIndicadores, ibgeRegiao, ultimo, tempo,
@@ -265,7 +266,27 @@ function SaudeTendencia({ x }) {
   );
 }
 
-export default function Inteligencia({ tenant, onOpen }) {
+const ABAS = [['visao', 'Visão geral'], ['financas', 'Finanças'], ['contratos', 'Contratos e preços'], ['fornecedores', 'Fornecedores'], ['empresas', 'Empresas da cidade']];
+export default function Inteligencia({ tenant, onOpen, notify }) {
+  const [aba, setAba] = useState('visao');
+  return (
+    <>
+      <div className="section-title" style={{ marginTop: 0 }}>
+        <h2><Radar size={18} style={{ verticalAlign: -3, color: '#2563eb' }} /> Central de inteligência · {tenant.name}</h2>
+        <div className="tabs glass" style={{ padding: 5, margin: 0 }}>
+          {ABAS.map(([k, l]) => <button key={k} className={`btn sm ${aba === k ? 'primary' : 'ghost'}`} onClick={() => setAba(k)}>{l}</button>)}
+        </div>
+      </div>
+      {aba === 'visao' && <Visao tenant={tenant} onOpen={onOpen} />}
+      {aba === 'financas' && <Financas tenant={tenant} />}
+      {aba === 'contratos' && <Contratos tenant={tenant} />}
+      {aba === 'fornecedores' && <Fornecedores tenant={tenant} notify={notify} />}
+      {aba === 'empresas' && <Empresas tenant={tenant} notify={notify} />}
+    </>
+  );
+}
+
+function Visao({ tenant, onOpen }) {
   const x = useCidade(tenant);
   const k = useMemo(() => derivar(x), [x]);
   const sinais = x.carregando ? [] : sinaisDe(x, k);
@@ -275,11 +296,6 @@ export default function Inteligencia({ tenant, onOpen }) {
   const maxY = Math.max(1, ...yoy.map(([, v]) => Math.abs(v || 0)));
   return (
     <>
-      <div className="section-title" style={{ marginTop: 0 }}>
-        <h2><Radar size={18} style={{ verticalAlign: -3, color: '#2563eb' }} /> Central de inteligência · {tenant.name}</h2>
-        <span className="muted" style={{ fontSize: 12.5 }}>IBGE · Open-Meteo · dados da prefeitura</span>
-      </div>
-
       <div className="in-top">
         <div className="glass card in-sinais">
           <div className="in-h"><AlertTriangle size={16} /><b>Sinais e riscos</b><span className="muted">cruzamentos que pedem ação</span></div>

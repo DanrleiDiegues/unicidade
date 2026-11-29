@@ -325,3 +325,13 @@ select t.id, u.nome, u.tipo, u.cnes, u.endereco, u.telefone, u.horario from tena
 where t.slug = 'chacara' and not exists (select 1 from health_units h where h.tenant_id = t.id);
 
 select (select count(*) from health_units) as unidades, (select modules from tenants where slug = 'chacara') as modulos;
+-- ===== Central de inteligência: empresas (CNPJ) =====
+-- Dados públicos da Receita Federal (via BrasilAPI), guardados por cidade. Só o gabinete (perfil geral) e o admin veem.
+create table if not exists companies (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  cnpj text not null, origem text default 'manual', dados jsonb, razao text, situacao text, municipio text,
+  atualizado timestamptz, created_at timestamptz default now(), unique (tenant_id, cnpj));
+alter table companies enable row level security;
+drop policy if exists co_all on companies;
+create policy co_all on companies for all using (is_admin() or role_in(tenant_id) = 'geral') with check (is_admin() or role_in(tenant_id) = 'geral');
+grant select, insert, update, delete on companies to authenticated;
