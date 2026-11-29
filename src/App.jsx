@@ -28,6 +28,30 @@ export default function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('uc-theme', theme); } catch { /* ignore */ } }, [theme]);
   useEffect(() => { api.session().then(enter); }, []);
   const notify = (msg) => { setToast(msg); setTimeout(() => setToast(null), 4200); };
+  // Recarrega os dados da cidade (módulos ligados, brasão…) sem precisar sair e entrar de novo
+  const refresh = async () => {
+    const s = await api.session().catch(() => null);
+    if (!s) return null;
+    setSession((cur) => (cur ? { ...cur, user: { ...cur.user, ...s.user }, memberships: s.memberships } : cur));
+    if (s.user.platform_admin) { const ts = await api.tenants(); setAllTenants(ts); return { ...s, memberships: ts.map((t) => ({ tenant_id: t.id, tenant: t, role: 'geral' })) }; }
+    return s;
+  };
+  useEffect(() => {
+    const on = () => document.visibilityState === 'visible' && refresh();
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  async function openModule(k) {
+    const cur = (session.user.platform_admin ? allTenants.find((t) => t.id === tenantId) : session.memberships.find((x) => x.tenant_id === tenantId)?.tenant);
+    if (['frotas', 'mapa', 'saude'].includes(k)) {
+      if (!cur?.modules?.includes(k)) {
+        const s = await refresh();
+        const t = s?.memberships?.find((x) => x.tenant_id === tenantId)?.tenant;
+        if (!t?.modules?.includes(k)) return notify('Este módulo ainda não está ativo para a sua cidade.');
+      }
+      setView(k);
+    } else notify('Módulo em construção — em breve.');
+  }
 
   async function enter(s) {
     setSession(s);
@@ -91,7 +115,7 @@ export default function App() {
 
       <main className="page">
         {view === 'admin' && isAdmin && <Admin notify={notify} onOpenTenant={openTenant} refresh={async () => setAllTenants(await api.tenants())} />}
-        {view === 'hub' && m && isGeral(role) && <Hub tenant={m.tenant} user={session.user} onOpen={(k) => ['frotas', 'mapa', 'saude'].includes(k) ? setView(k) : notify('Módulo em construção — em breve.')} />}
+        {view === 'hub' && m && isGeral(role) && <Hub tenant={m.tenant} user={session.user} onOpen={openModule} />}
         {view === 'func' && m && isGeral(role) && <Funcionarios tenant={m.tenant} notify={notify} />}
         {view === 'cidadaos' && m && isGeral(role) && <Cidadaos tenant={m.tenant} user={session.user} notify={notify} />}
         {view === 'mapa' && m && isGeral(role) && <Mapa tenant={m.tenant} role={role} notify={notify} onOpenFrotas={() => setView('frotas')} />}
