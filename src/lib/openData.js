@@ -83,9 +83,10 @@ export function contratos(cnpjOrgao, desde = 2023) {
 export const linkPncp = (c) => (c.cnpjOrgao && c.ano && c.seq ? `https://pncp.gov.br/app/contratos/${c.cnpjOrgao}/${c.ano}/${c.seq}` : 'https://pncp.gov.br/app/contratos');
 
 // CNPJ das prefeituras (cadastro de entes do Tesouro)
-export function cnpjPrefeituras() {
+// (a chamada sem parâmetro falha no navegador; com id_ente o Tesouro devolve a lista inteira)
+export function cnpjPrefeituras(ibge = 3550308) {
   return cached('uc-entes-cnpj', 30 * D, async () => {
-    const j = await get(`${SICONFI}entes`, 45000);
+    const j = await get(`${SICONFI}entes?id_ente=${ibge}`, 45000);
     return Object.fromEntries((j?.items || []).filter((e) => e.esfera === 'M').map((e) => [String(e.cod_ibge), e.cnpj]));
   });
 }

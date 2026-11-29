@@ -86,7 +86,7 @@ export function useContratos(tenant) {
   const [cnpj, setCnpj] = useState(null); const [lista, setLista] = useState(null); const [erro, setErro] = useState(false);
   useEffect(() => {
     if (!tenant.ibge) return;
-    cnpjPrefeituras().then((m) => { const c = m[String(tenant.ibge)]; setCnpj(c); return c ? contratos(c) : []; }).then(setLista).catch(() => setErro(true));
+    cnpjPrefeituras(tenant.ibge).then((m) => { const c = m[String(tenant.ibge)]; setCnpj(c); return c ? contratos(c) : []; }).then(setLista).catch(() => setErro(true));
   }, [tenant.ibge]);
   return { cnpj, lista, erro };
 }
@@ -105,7 +105,7 @@ export function Contratos({ tenant }) {
   async function compararRegiao() {
     setRegLoad(true);
     try {
-      const [r, cnpjs] = await Promise.all([ibgeRegiao(tenant.ibge), cnpjPrefeituras()]);
+      const [r, cnpjs] = await Promise.all([ibgeRegiao(tenant.ibge), cnpjPrefeituras(tenant.ibge)]);
       const eu = r.municipios.find((m) => m.id === String(tenant.ibge)); const popEu = ultimo(eu?.ind[29171]).valor || 0;
       const viz = r.municipios.filter((m) => m.id !== String(tenant.ibge) && (ultimo(m.ind[29171]).valor || 0) <= Math.max(10000, popEu * 3) && cnpjs[m.id]).slice(0, 10);
       const ano0 = new Date().getFullYear() - 1;
