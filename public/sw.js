@@ -1,6 +1,6 @@
 // Service worker do UNIcidade: abre rápido e mostra o sistema mesmo com internet instável.
 // Dados (Supabase, IBGE, clima, mapas) NUNCA são guardados aqui: sempre vêm da internet.
-const VERSAO = 'uc-v1';
+const VERSAO = 'uc-v2';
 const CASCA = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
