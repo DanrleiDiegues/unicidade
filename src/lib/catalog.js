@@ -46,10 +46,10 @@ export const canSee = (role, moduleKey) => {
 
 // UNInfra: acompanhamento simples de obras e projetos, em 4 etapas com linguagem do dia a dia.
 export const INFRA_STAGES = [
-  { name: 'Planejada', desc: 'Ideia aprovada, projeto e dinheiro sendo organizados', emoji: '📝' },
-  { name: 'Contratando', desc: 'Licitação ou contratação da empresa', emoji: '📄' },
-  { name: 'Em obra', desc: 'Obra acontecendo na rua', emoji: '🚧' },
-  { name: 'Concluída', desc: 'Obra entregue à população', emoji: '✅' },
+  { name: 'Planejada', desc: 'Ideia aprovada, projeto e dinheiro sendo organizados' },
+  { name: 'Contratando', desc: 'Licitação ou contratação da empresa' },
+  { name: 'Em obra', desc: 'Obra acontecendo na rua' },
+  { name: 'Concluída', desc: 'Obra entregue à população' },
 ];
 export const INFRA_TYPES = ['Calçamento / asfalto', 'Estrada rural', 'Ponte / bueiro', 'Drenagem', 'Prédio público', 'Reforma', 'Praça / lazer', 'Iluminação', 'Saneamento', 'Projeto de desenvolvimento', 'Outro'];
 export const INFRA_FONTES = ['Prefeitura', 'Emenda parlamentar', 'Governo do Estado', 'Governo Federal', 'A definir'];

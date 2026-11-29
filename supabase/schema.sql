@@ -353,5 +353,6 @@ create index if not exists infra_works_tenant on infra_works (tenant_id);
 alter table infra_works enable row level security;
 drop policy if exists iw_all on infra_works;
 create policy iw_all on infra_works for all using (infra_ok(tenant_id)) with check (infra_ok(tenant_id));
+grant select, insert, update, delete on infra_works to authenticated;
 update tenants set modules = array(select distinct unnest(modules || array['infra'])) where slug = 'chacara';
 select (select modules from tenants where slug = 'chacara') as modulos, (select count(*) from infra_works) as obras;

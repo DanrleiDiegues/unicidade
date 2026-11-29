@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Plus, Search, LayoutDashboard, Columns3, List, AlertTriangle, MapPin, HardHat, Send, Trash2 } from 'lucide-react';
+import { Plus, Search, LayoutDashboard, Columns3, List, AlertTriangle, MapPin, HardHat, Send, Trash2, ClipboardList, FileSignature, CircleCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { INFRA_STAGES, INFRA_TYPES, INFRA_FONTES } from '../lib/catalog';
 import { PointPicker } from './Mapa';
@@ -12,6 +12,8 @@ import { Modal, fmtDate } from '../ui';
 const TB = 'infra_works';
 const COR = ['#64748b', '#2563eb', '#ea580c', '#16a34a'];
 const FIM = INFRA_STAGES.length - 1;
+const ICON = [ClipboardList, FileSignature, HardHat, CircleCheck]; // um ícone de linha por etapa, na cor do texto
+const Ic = ({ i, size = 16 }) => { const I = ICON[i]; return <I size={size} strokeWidth={1.75} />; };
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 const fd = (d) => (d ? new Date(String(d).slice(0, 10) + 'T12:00').toLocaleDateString('pt-BR') : '—');
 const diasDesde = (iso) => (iso ? Math.floor((Date.now() - new Date(iso)) / 864e5) : null);
@@ -82,7 +84,7 @@ function Resumo({ obras, tenant, onOpen, onNova }) {
     <>
       <div className="if-etapas">
         {INFRA_STAGES.map((s, i) => (
-          <div key={s.name} style={{ '--c': COR[i] }}><span className="if-emo">{s.emoji}</span><b>{obras.filter((o) => o.stage === i).length}</b><small>{s.name}</small></div>))}
+          <div key={s.name} style={{ '--c': COR[i] }}><span className="if-emo"><Ic i={i} size={20} /></span><b>{obras.filter((o) => o.stage === i).length}</b><small>{s.name}</small></div>))}
       </div>
       <div className="emp-kpis sa-kpis if-kpis">
         <div className="glass"><small>Valor das obras em andamento</small><b>{rs(andamento.reduce((s, o) => s + Number(o.orcado || 0), 0))}</b></div>
@@ -122,7 +124,7 @@ function MapaObras({ obras, tenant, onOpen }) {
   useEffect(() => {
     if (!grp.current) return; grp.current.clearLayers();
     obras.filter((o) => o.lat).forEach((o) => {
-      const ic = L.divIcon({ className: '', html: `<div class="if-pin" style="--c:${COR[o.stage]}">${INFRA_STAGES[o.stage].emoji}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+      const ic = L.divIcon({ className: '', html: `<div class="if-pin" style="--c:${COR[o.stage]}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
       L.marker([o.lat, o.lng], { icon: ic, title: o.titulo }).addTo(grp.current).on('click', () => onOpen(o));
     });
   }, [obras]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -137,7 +139,7 @@ function Etapas({ obras, onOpen }) {
         const list = obras.filter((o) => o.stage === i);
         return (
           <div key={s.name} className="glass col">
-            <div className="col-head"><span>{s.emoji} {s.name}</span><span className="n">{list.length}</span></div>
+            <div className="col-head"><span className="if-colh"><Ic i={i} size={15} />{s.name}</span><span className="n">{list.length}</span></div>
             <small className="muted" style={{ marginTop: -6 }}>{s.desc}</small>
             {list.map((o) => (
               <div key={o.id} className="ticket" onClick={() => onOpen(o)}>
@@ -161,7 +163,7 @@ function Lista({ obras, onOpen }) {
         <tbody>{obras.map((o) => (
           <tr key={o.id} style={{ cursor: 'pointer' }} onClick={() => onOpen(o)}>
             <td><b>{o.titulo}</b><br /><small className="muted">{[o.tipo, o.local].filter(Boolean).join(' · ')}</small></td>
-            <td><span className="badge" style={{ color: COR[o.stage] }}>{INFRA_STAGES[o.stage].emoji} {INFRA_STAGES[o.stage].name}</span></td>
+            <td><span className="badge" style={{ color: COR[o.stage] }}>{INFRA_STAGES[o.stage].name}</span></td>
             <td>{pronto(o)}%</td><td>{rs(o.orcado)}</td><td className={atrasada(o) ? 'prio-alta' : ''}>{fd(o.prazo)}</td></tr>))}
           {!obras.length && <tr><td colSpan={5} className="muted">Nenhuma obra encontrada.</td></tr>}
         </tbody></table>
@@ -190,7 +192,7 @@ function Ficha({ obra: o, tenant, onChange, onClose }) {
         {INFRA_STAGES.map((s, i) => (
           <button key={s.name} className={i === o.stage ? 'on' : i < o.stage ? 'feito' : ''} style={{ '--c': COR[i] }}
             onClick={() => i !== o.stage && onChange({ stage: i, closed: i === FIM }, `Etapa: ${s.name}`)}>
-            <span>{s.emoji}</span><b>{s.name}</b></button>))}
+            <Ic i={i} size={20} /><b>{s.name}</b></button>))}
       </div>
       <small className="muted">Toque na etapa para mudar. {INFRA_STAGES[o.stage].desc}.</small>
       {atrasada(o) && <div className="if-alerta"><AlertTriangle size={15} />Prazo era {fd(o.prazo)}. Atualize o prazo ou a etapa.</div>}
