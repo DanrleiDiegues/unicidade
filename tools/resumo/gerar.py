@@ -92,7 +92,8 @@ def montar(r, w, nome, hoje):
     todo = []
     for o in r['os']:
         if o['prio'] == 'alta': todo.append(('🔴', f'A OS <b>{o["placa"]}</b> ({o["titulo"].lower()}) é de prioridade alta e está na etapa {o["etapa_nome"]} há {o["dias"]} dia(s).'))
-    if float(r['combustivel_mes']) == 0: todo.append(('⛽', f'Nenhum abastecimento lançado em {MESES[hoje.month - 1]}. Lance as notas para acompanhar o gasto.'))
+    # Em Chácara os abastecimentos ainda são lançados no SIPLAN; o aviso de "nenhum abastecimento" só aparece quando o UNIcidade já tem algum lançamento no ano.
+    if float(r['combustivel_mes']) == 0 and float(r.get('combustivel_ano') or 0) > 0: todo.append(('⛽', f'Nenhum abastecimento lançado em {MESES[hoje.month - 1]}. Lance as notas para acompanhar o gasto.'))
     if r['cnh_vencendo']: todo.append(('🪪', f'<b>{r["cnh_vencendo"]}</b> CNH(s) vencida(s) ou vencendo em 60 dias. Confira na aba Funcionários.'))
     if r['sem_cargo']: todo.append(('👥', f'<b>{r["sem_cargo"]} de {r["funcionarios"]}</b> funcionários sem cargo. Complete para ativar o alerta de CNH dos motoristas.'))
     if r.get('sugestoes_abertas'): todo.append(('💡', f'{r["sugestoes_abertas"]} sugestão(ões) de melhoria em andamento.'))
