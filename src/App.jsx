@@ -42,6 +42,7 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
   async function openModule(k) {
+    if (['cidadaos', 'func', 'hub'].includes(k)) return setView(k);
     const cur = (session.user.platform_admin ? allTenants.find((t) => t.id === tenantId) : session.memberships.find((x) => x.tenant_id === tenantId)?.tenant);
     if (['frotas', 'mapa', 'saude'].includes(k)) {
       if (!cur?.modules?.includes(k)) {

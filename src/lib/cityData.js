@@ -26,13 +26,15 @@ export function ibgeMalha(code) {
 }
 
 export function ibgeIndicadores(code) {
-  return cached(`uc-ibge-ind2-${code}`, 864e5, async () => {
+  return cached(`uc-ibge-ind3-${code}`, 864e5, async () => {
     const r = await get(`${IBGE}/v1/pesquisas/indicadores/${IBGE_IND.map((x) => x[0]).join('|')}/resultados/${code}`);
     return IBGE_IND.map(([id, label, unit]) => {
-      const serie = r.find((x) => x.id === id)?.res?.[0]?.res || {};
-      const anos = Object.keys(serie).filter((a) => serie[a] && !isNaN(Number(serie[a]))).sort();
+      const bruto = r.find((x) => x.id === id)?.res?.[0]?.res || {};
+      // série histórica: { ano: valor } (o IBGE às vezes usa vírgula decimal)
+      const serie = Object.fromEntries(Object.entries(bruto).map(([a, v]) => [a, Number(String(v).replace(',', '.'))]).filter(([, v]) => v && !isNaN(v)));
+      const anos = Object.keys(serie).sort();
       const ano = anos[anos.length - 1];
-      return { id, label, unit, ano, valor: ano ? Number(serie[ano]) : null };
+      return { id, label, unit, ano, valor: ano ? serie[ano] : null, serie };
     });
   });
 }
@@ -40,8 +42,8 @@ export function ibgeIndicadores(code) {
 export function clima(lat, lng) {
   const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&timezone=America%2FSao_Paulo&forecast_days=5`
     + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation,is_day'
-    + '&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum';
-  return cached(`uc-clima-${lat}-${lng}`, 15 * 6e4, () => get(u));
+    + '&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max';
+  return cached(`uc-clima2-${lat}-${lng}`, 15 * 6e4, () => get(u));
 }
 
 // Códigos WMO → texto e ícone
@@ -98,3 +100,13 @@ export function brasaoDataUrl(file, max = 256) {
     img.src = url;
   });
 }
+
+// Qualidade do ar (Open-Meteo, sem chave): índice AQI dos EUA e partículas finas
+export function qualidadeAr(lat, lng) {
+  return cached(`uc-ar-${lat}-${lng}`, 30 * 6e4, () => get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&current=us_aqi,pm2_5`));
+}
+export const aqiTxt = (v) => (v == null ? '—' : v <= 50 ? 'Boa' : v <= 100 ? 'Moderada' : v <= 150 ? 'Ruim p/ sensíveis' : 'Ruim');
+export const uvTxt = (v) => (v == null ? '—' : v < 3 ? 'Baixo' : v < 6 ? 'Moderado' : v < 8 ? 'Alto' : v < 11 ? 'Muito alto' : 'Extremo');
+// Variação percentual entre dois valores e crescimento médio ao ano
+export const varPct = (de, para) => (de && para != null ? ((para - de) / de) * 100 : null);
+export const cagr = (de, para, anos) => (de && para && anos > 0 ? (Math.pow(para / de, 1 / anos) - 1) * 100 : null);

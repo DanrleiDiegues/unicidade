@@ -5,6 +5,7 @@ import { MODULES, STAGES } from '../lib/catalog';
 import { Kpi, ModIcon, brl } from '../ui';
 import { clima, ibgeIndicadores, tempo, fmtNum } from '../lib/cityData';
 import { Map as MapIcon } from 'lucide-react';
+import Intel from './Intel';
 
 export default function Hub({ tenant, user, onOpen }) {
   const [d, setD] = useState(null);
@@ -49,14 +50,17 @@ export default function Hub({ tenant, user, onOpen }) {
         </button>
       )}
 
-      {hasFrotas && d?.vehicles && (
+      <Intel tenant={tenant} ind={ind} wx={wx} frota={d} onOpen={onOpen} />
+
+      {hasFrotas && d?.vehicles && (<>
+        <div className="section-title"><h2>Frota</h2></div>
         <div className="grid kpis">
           <Kpi icon={<Truck size={15} />} label="Frota" value={d.vehicles.length} sub={`${d.vehicles.filter((v) => v.status === 'disponivel').length} disponíveis · ${d.vehicles.filter((v) => v.status === 'em_uso').length} em uso`} />
           <Kpi icon={<Wrench size={15} />} label="Em manutenção" value={d.vehicles.filter((v) => v.status === 'manutencao').length} sub={`${open.length} ordens abertas`} />
           <Kpi icon={<AlertTriangle size={15} />} label="Prioridade alta" value={open.filter((o) => o.priority === 'alta').length} sub="Ocorrências urgentes" />
           <Kpi icon={<Fuel size={15} />} label="Combustível no mês" value={brl(spend[5])} sub="Todas as secretarias" />
         </div>
-      )}
+      </>)}
 
       <div className="section-title"><h2>Módulos da cidade</h2><span className="muted" style={{ fontSize: 13 }}>Clique para abrir</span></div>
       <div className="grid modules">
