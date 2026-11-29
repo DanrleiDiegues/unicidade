@@ -1,8 +1,9 @@
 // Adaptador de DEMONSTRAÇÃO: guarda tudo no navegador (localStorage).
 // Tem as mesmas funções do adaptador Supabase (supa.js), então as telas não mudam.
 import { STAGES } from './catalog';
+import { CHACARA_EVENTOS, CHACARA_ONIBUS } from './agenda';
 
-const KEY = 'unicidade-demo-v13';
+const KEY = 'unicidade-demo-v14';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => new Date().toISOString();
 const daysAgo = (d) => new Date(Date.now() - d * 864e5).toISOString();
@@ -124,7 +125,7 @@ function seedHealth(db, tenant_id) {
 }
 
 function seed() {
-  const db = { users: [], tenants: [], members: [], vehicles: [], orders: [], fuel: [], outbox: [], moves: [], suppliers: [], places: [], citizens: [], cevents: [], caccess: [], employees: [], suggestions: [], health_units: [], health_pros: [], health_appts: [], health_notices: [], health_meds: [], health_moves: [], infra_works: [] };
+  const db = { users: [], tenants: [], members: [], vehicles: [], orders: [], fuel: [], outbox: [], moves: [], suppliers: [], places: [], citizens: [], cevents: [], caccess: [], employees: [], suggestions: [], health_units: [], health_pros: [], health_appts: [], health_notices: [], health_meds: [], health_moves: [], infra_works: [], city_events: [], bus_lines: [] };
   const admin = { id: uid(), name: 'Danrlei Diegues', email: 'danrlei.diegueso@gmail.com', platform_admin: true, welcomed: true };
   const gestor = { id: uid(), name: 'Danrlei Oliveira', email: 'danrlei.oliveira@estudante.ufjf.br', welcomed: false };
   const motorista = { id: uid(), name: 'José Motorista', email: 'motorista@chacara.demo', welcomed: false };
@@ -143,6 +144,8 @@ function seed() {
   seedCitizens(db, chacara.id);
   seedHealth(db, chacara.id);
   seedInfra(db, chacara.id);
+  CHACARA_EVENTOS.forEach((e) => db.city_events.push({ id: uid(), tenant_id: chacara.id, ...e, created_at: now() }));
+  db.bus_lines.push({ id: uid(), tenant_id: chacara.id, ...CHACARA_ONIBUS, created_at: now() });
   [['José Motorista', 'Motorista', 'Obras e Serviços Urbanos', 'Efetivo', '2019-03-01', 'D', 40], ['Prefeito (exemplo)', 'Prefeito Municipal', 'Gabinete', 'Agente político', '2025-01-01', 'B', 900],
    ['Maria Enfermeira (exemplo)', 'Enfermeiro(a)', 'Saúde', 'Efetivo', '2016-05-10', 'B', 400], ['Carlos Operador (exemplo)', '', 'Obras e Serviços Urbanos', 'Contratado', '2024-07-01', 'E', -10]]
     .forEach(([nome, cargo, secretaria, vinculo, desde, cnh_cat, d]) => db.employees.push({ id: uid(), tenant_id: chacara.id, nome, cargo, secretaria, vinculo, desde, ativo: true, cnh_cat, cnh_validade: daysAgo(-d).slice(0, 10), origem: 'Exemplo' }));

@@ -6,6 +6,7 @@ import { Kpi, ModIcon, brl } from '../ui';
 import { clima, ibgeIndicadores, tempo, fmtNum } from '../lib/cityData';
 import { Map as MapIcon } from 'lucide-react';
 import { KpisMacro } from './Intel';
+import { AgendaHoje } from './Agenda';
 
 export default function Hub({ tenant, user, onOpen }) {
   const [d, setD] = useState(null);
@@ -49,6 +50,8 @@ export default function Hub({ tenant, user, onOpen }) {
           <span className="cn-go"><MapIcon size={16} />Abrir mapa da cidade →</span>
         </button>
       )}
+
+      <AgendaHoje tenant={tenant} onOpen={onOpen} />
 
       <KpisMacro tenant={tenant} user={user} onOpen={onOpen} />
 

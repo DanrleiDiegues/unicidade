@@ -356,3 +356,41 @@ create policy iw_all on infra_works for all using (infra_ok(tenant_id)) with che
 grant select, insert, update, delete on infra_works to authenticated;
 update tenants set modules = array(select distinct unnest(modules || array['infra'])) where slug = 'chacara';
 select (select modules from tenants where slug = 'chacara') as modulos, (select count(*) from infra_works) as obras;
+-- ===== Agenda da cidade: datas e linhas de ônibus =====
+-- Todos os perfis da cidade leem; gabinete (geral) e admin editam.
+create table if not exists city_events (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  titulo text not null, data date not null, fim date, tipo text default 'festa', local text, descricao text,
+  recorrente boolean default false, contar_anos boolean default false, fonte text, created_at timestamptz default now());
+create table if not exists bus_lines (
+  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references tenants on delete cascade,
+  nome text not null, empresa text, origem text, destino text, telefone text, obs text, fonte text,
+  horarios jsonb default '{}', created_at timestamptz default now());
+do $$ declare t text; begin
+  foreach t in array array['city_events','bus_lines'] loop
+    execute format('alter table %I enable row level security', t);
+    execute format('drop policy if exists ag_read on %I', t);
+    execute format('drop policy if exists ag_write on %I', t);
+    execute format('create policy ag_read on %I for select using (is_admin() or role_in(tenant_id) is not null)', t);
+    execute format('create policy ag_write on %I for all using (is_admin() or role_in(tenant_id) = ''geral'') with check (is_admin() or role_in(tenant_id) = ''geral'')', t);
+    execute format('grant select, insert, update, delete on %I to authenticated', t);
+  end loop; end $$;
+insert into city_events (tenant_id, titulo, data, tipo, recorrente, contar_anos, descricao, fonte)
+select t.id, e.titulo, e.data::date, e.tipo, true, e.anos, e.descricao, e.fonte from tenants t, (values
+  ('Aniversário de Chácara (emancipação política)', '1962-12-30', 'municipal', true, 'Lei estadual nº 2.764, de 30/12/1962, elevou Chácara a município, desmembrado de Juiz de Fora.', 'IBGE – histórico do município'),
+  ('Instalação do município de Chácara', '1963-03-01', 'municipal', true, 'O município foi instalado em 1º/03/1963.', 'IBGE – histórico do município'),
+  ('Dia de São Sebastião, padroeiro de Chácara', '1863-01-20', 'festa', false, 'A capela que deu origem à cidade foi erguida em 1863 sob o orago de São Sebastião. Conferir com a paróquia a programação da festa e se a data é feriado municipal.', 'IBGE – histórico do município'),
+  ('Criação do distrito de Chácara', '1884-10-30', 'municipal', true, 'Lei provincial nº 3.276, de 30/10/1884, criou o distrito, então subordinado a Juiz de Fora.', 'IBGE – histórico do município'),
+  ('Aniversário de Juiz de Fora', '1850-05-31', 'regiao', true, 'Cidade-polo da região. Comércio, serviços e ônibus podem ter horário especial.', 'Tribuna de Minas'),
+  ('Santo Antônio (feriado em Juiz de Fora)', '2000-06-13', 'regiao', false, 'Feriado municipal em Juiz de Fora: repartições e parte do comércio de JF fecham.', 'Itatiaia – calendário de JF'),
+  ('Aniversário de Minas Gerais', '1720-12-02', 'regiao', false, 'Data comemorativa estadual.', 'Calendário estadual')
+) as e(titulo, data, tipo, anos, descricao, fonte)
+where t.slug = 'chacara' and not exists (select 1 from city_events c where c.tenant_id = t.id);
+insert into bus_lines (tenant_id, nome, empresa, origem, destino, telefone, obs, fonte, horarios)
+select t.id, 'Chácara ⇄ Juiz de Fora', 'Empresa Unida Mansur', 'Chácara', 'Juiz de Fora', '(32) 2101-7200',
+  'Linha mais antiga da Unida, criada em 1934. Horários publicados em agosto de 2024; confirme na rodoviária ou com a Unida antes de viajar.',
+  'TMA Dicas (ago/2024) · empresaunida.com.br',
+  '{"util":{"ida":["06:30","07:30","09:00","11:15","13:00","15:30","17:00","18:30"],"volta":["07:30","10:00","12:00","13:30","15:45","17:15","18:30","20:00"]},"fds":{"ida":["06:30","09:00","12:15","15:00","17:00","19:00","21:00"],"volta":["07:30","10:00","12:15","14:00","16:00","18:00","20:00"]}}'::jsonb
+from tenants t where t.slug = 'chacara' and not exists (select 1 from bus_lines b where b.tenant_id = t.id);
+select (select count(*) from city_events) as datas, (select count(*) from bus_lines) as linhas,
+  has_table_privilege('authenticated','city_events','select') as pode_ler;
