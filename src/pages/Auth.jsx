@@ -3,6 +3,7 @@ import { ArrowRight, Building2, Map as MapIcon, ShieldCheck } from 'lucide-react
 import { Brand, ModIcon } from '../ui';
 import { MODULES } from '../lib/catalog';
 import { api } from '../lib/api';
+import RedeFundo from './RedeFundo';
 import { DEMO_PASSWORD } from '../lib/demo';
 
 export default function Auth({ onAuthed }) {
@@ -32,6 +33,7 @@ export default function Auth({ onAuthed }) {
 
   return (
     <div className="auth">
+      <RedeFundo />
       <div className="auth-box glass">
         <div className="auth-side">
           <Brand />
