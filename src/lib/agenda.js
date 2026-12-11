@@ -104,3 +104,21 @@ export const CHACARA_ONIBUS = {
     fds: { ida: ['06:30', '09:00', '12:15', '15:00', '17:00', '19:00', '21:00'], volta: ['07:30', '10:00', '12:15', '14:00', '16:00', '18:00', '20:00'] },
   },
 };
+
+// Mesma grade da Agenda, inclusive quando a função roda em um servidor UTC.
+export function partidasUnity(linhas, eventos, instante = new Date()) {
+  const partes = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(instante).map(p => [p.type, p.value]));
+  const agora = new Date(+partes.year, +partes.month - 1, +partes.day, +partes.hour, +partes.minute);
+  const ano = agora.getFullYear();
+  const calendario = [...feriadosNacionais(ano), ...feriadosNacionais(ano + 1), ...expandir(eventos, ano)];
+  return linhas.flatMap(linha => ['ida', 'volta'].flatMap(sentido => {
+    const origem = sentido === 'ida' ? linha.origem : linha.destino;
+    const destino = sentido === 'ida' ? linha.destino : linha.origem;
+    return proximos(linha, sentido, calendario, agora, 3).map(p => ({
+      origem, destino, sentido, data: iso(p.quando), hora: p.hora, dia: p.dia
+    }));
+  })).sort((a,b) => a.data.localeCompare(b.data) || a.hora.localeCompare(b.hora));
+}

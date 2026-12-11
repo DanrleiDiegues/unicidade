@@ -1,8 +1,8 @@
-import { available, formatCount, unsupported } from '../../supabase/functions/iris/metrics';
+import { available, formatCount, unsupported, ajudaUnity } from '../../supabase/functions/iris/metrics';
 // Adaptador de DEMONSTRAÇÃO: guarda tudo no navegador (localStorage).
 // Tem as mesmas funções do adaptador Supabase (supa.js), então as telas não mudam.
 import { STAGES } from './catalog';
-import { CHACARA_EVENTOS, CHACARA_ONIBUS } from './agenda';
+import { CHACARA_EVENTOS, CHACARA_ONIBUS, partidasUnity } from './agenda';
 
 const KEY = 'unicidade-demo-v14';
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -185,7 +185,14 @@ export const demo = {
     const city = db.tenants.find(t => t.id === tenantId);
     if (!role || !city) throw new Error('Cidade indisponível.');
     const normalize = s => s.toLocaleLowerCase('pt-BR').replace(/[?!.,]/g,'').trim();
-    const metric = available(role, city.modules).find(m => normalize(m.question) === normalize(question) || normalize(m.label) === normalize(question));
+    const options = available(role, city.modules);
+    if (/ajud|pode responder|pode fazer|pode consultar/i.test(question)) return ajudaUnity(options);
+    if (role === 'geral' && /(?:próxim|proxim).*ônibus/i.test(question)) {
+      const partidas = partidasUnity(await this.rows('bus_lines', tenantId), await this.rows('city_events', tenantId));
+      const p = partidas[0];
+      return { text: p ? 'A próxima saída prevista é ' + p.data + ' às ' + p.hora + ', de ' + p.origem + ' para ' + p.destino + '.' : 'A Agenda não tem partidas previstas para os próximos dias.', source:'Agenda · Transporte' };
+    }
+    const metric = options.find(m => normalize(m.question) === normalize(question) || normalize(m.label) === normalize(question));
     if (!metric) return unsupported;
     const rows = (db[metric.table] || []).filter(r => r.tenant_id === tenantId && (role !== 'motorista' || r.created_by === session.user.id));
     return formatCount(metric,rows.filter(r => Object.entries(metric.filters || {}).every(([field,value]) => (r[field] ?? (value === false ? false : undefined)) === value)).length,role);
