@@ -1,3 +1,4 @@
+import Iris from './pages/Iris';
 import { useEffect, useState } from 'react';
 import { LayoutGrid, Truck, HeartPulse, Construction, ScanEye, Shield, Sun, CloudFog, LogOut, Map as MapIcon, Users, BadgeCheck, CalendarDays } from 'lucide-react';
 import { api } from './lib/api';
@@ -121,6 +122,7 @@ export default function App() {
       </header>
 
       <main className="page">
+        {m && <Iris key={[session.user.id,tenantId,role,...(m.tenant.modules || [])].join(':')} tenant={m.tenant} role={role} view={view} onExpand={() => setView('intel')} onReturn={() => setView(ROLES[role]?.modules?.[0] || 'hub')} />}
         {view === 'admin' && isAdmin && <Admin notify={notify} onOpenTenant={openTenant} refresh={async () => setAllTenants(await api.tenants())} />}
         {view === 'hub' && m && isGeral(role) && <Hub tenant={m.tenant} user={session.user} onOpen={openModule} />}
         {view === 'intel' && m && isGeral(role) && <Inteligencia tenant={m.tenant} onOpen={openModule} notify={notify} />}
@@ -133,7 +135,7 @@ export default function App() {
           : <Frotas tenant={m.tenant} user={session.user} notify={notify} />)}
         {view === 'saude' && m && canSee(role, 'saude') && m.tenant.modules?.includes('saude') && <Saude tenant={m.tenant} user={session.user} notify={notify} />}
         {view === 'infra' && m && canSee(role, 'infra') && m.tenant.modules?.includes('infra') && <Infra tenant={m.tenant} user={session.user} notify={notify} />}
-        {m && !isGeral(role) && !['frotas', 'saude', 'infra'].includes(view) && <div className="glass card">O módulo de {ROLES[role]?.label || role} está em construção. Em breve ele aparece aqui.</div>}
+        {m && !isGeral(role) && !['frotas', 'saude', 'infra', 'intel'].includes(view) && <div className="glass card">O módulo de {ROLES[role]?.label || role} está em construção. Em breve ele aparece aqui.</div>}
         {!m && view !== 'admin' && <div className="glass card">Seu usuário ainda não está vinculado a nenhuma cidade.</div>}
       </main>
       {toast && <div className="toast glass">{toast}</div>}
