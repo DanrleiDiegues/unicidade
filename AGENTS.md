@@ -47,3 +47,5 @@ Sistema web de gestão municipal (SaaS para prefeituras). Piloto: prefeitura de 
 - 2026-12-10 (Claude): fundo interativo de rede de partículas no login (src/pages/RedeFundo.jsx). Tutorial reativado para o Helton.
 
 - 2026-12-11 (Codex): Íris no painel lateral e na Central de Inteligência, com Gemini para interpretar perguntas sobre indicadores por cidade, perfil e módulo. Demonstração com consultas locais. Sem SQL pendente.
+
+- 2026-12-11 (Codex): Unity substitui Íris na interface, com esfera 3D, contexto recente, combinação de indicadores e horários da Agenda calculados no fuso de Brasília. Sem SQL pendente.

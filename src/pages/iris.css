@@ -3,10 +3,12 @@
 .iris-launch,.iris-side{position:fixed;right:20px;bottom:22px;z-index:45}
 .iris-launch,.iris-chat header,.iris-chat form>div{display:flex;align-items:center;gap:10px}
 .iris-launch{padding:8px 15px 8px 9px;font:inherit;font-weight:650;cursor:pointer}
-.iris-orb{display:inline-grid;place-items:center;position:relative;width:32px;height:32px;flex:none;border:1px solid var(--iris-line);border-radius:50%;background:radial-gradient(circle at 34% 24%,var(--iris-tint),transparent 70%);animation:iris-turn 22s linear infinite}
-.iris-orb i{position:absolute;inset:1px;border:1px solid var(--iris-line);border-radius:50%;opacity:.72}
-@keyframes iris-turn{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.iris-orb{animation:none}}
+.unity-orb{width:38px;height:38px;display:grid;place-items:center;flex:none;perspective:150px;border-radius:50%;background:radial-gradient(circle at 30% 24%,#c4e4f577,transparent 45%),radial-gradient(circle at 65% 74%,#648da850,transparent 65%);box-shadow:inset -2px -2px 5px #56788e40}
+.unity-globe{position:relative;width:32px;height:32px;transform-style:preserve-3d;transform:rotateZ(-18deg) rotateX(-16deg) rotateY(24deg);animation:unity-spin 18s linear infinite}
+.unity-globe i{position:absolute;inset:0;border:1px solid var(--iris-line);opacity:.64;border-radius:50%}
+@keyframes unity-spin{from{transform:rotateZ(-18deg) rotateX(-16deg) rotateY(24deg)}to{transform:rotateZ(-18deg) rotateX(-16deg) rotateY(384deg)}}
+@media(prefers-reduced-motion:reduce){.unity-globe{animation:none}}
+.iris-log article p{white-space:pre-line}
 .iris-chat{display:flex;flex-direction:column;overflow:hidden}
 .iris-side{width:min(390px,calc(100vw - 24px));height:min(550px,75dvh)}
 .iris-full{height:clamp(420px,65dvh,680px);margin-bottom:22px}

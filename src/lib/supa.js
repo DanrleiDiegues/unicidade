@@ -32,7 +32,7 @@ async function loadSession() {
 
 export const supa = {
   mode: 'prod',
-  askIris(tenant_id, question, topic) { return fn('iris', { tenant_id, question, topic }); },
+  askIris(tenant_id, question, history) { return fn('iris', { tenant_id, question, history }); },
   needsPassword,
   async setPassword(password) { ok(await sb.auth.updateUser({ password })); history.replaceState(null, '', location.pathname); },
   session: loadSession,

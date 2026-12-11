@@ -16,3 +16,10 @@ export function formatCount(metric, count, role) {
   return { text: metric.label + (role === 'motorista' ? ' por você' : '') + ': ' + count.toLocaleString('pt-BR') + '.', source: metric.source, topic: metric.key };
 }
 export const unsupported = { text: 'Essa pergunta vai além dos indicadores disponíveis. Escolha uma das consultas sugeridas.' };
+
+export function ajudaUnity(options) {
+  if (!options.length) return { text: 'Ainda não há consultas disponíveis para este perfil.' };
+  const assuntos = options.map(m => m.label.toLocaleLowerCase('pt-BR'));
+  if (options.some(m => m.key === 'linhas')) assuntos.push('próximas partidas de ônibus nos dois sentidos');
+  return { text: 'Posso consultar ' + assuntos.join(', ') + '. Por exemplo: “' + options[0].question + '”' };
+}
