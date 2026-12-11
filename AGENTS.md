@@ -45,3 +45,5 @@ Sistema web de gestão municipal (SaaS para prefeituras). Piloto: prefeitura de 
 - 2026-11 (Claude): PWA, UNIsaúde, Central de inteligência, fontes abertas (SICONFI, PNCP, CNPJ), UNInfra simplificado (4 etapas), Agenda da cidade com ônibus da Unida, cards "em breve" de UNIdefesa e UNIcult.
 - 2026-12-08 (Claude): Supabase gratuito tinha pausado por falta de uso; projeto reativado. As tarefas automáticas (resumo diário, News, verificação semanal) não existem mais e precisam ser recriadas se quiser.
 - 2026-12-10 (Claude): fundo interativo de rede de partículas no login (src/pages/RedeFundo.jsx). Tutorial reativado para o Helton.
+
+- 2026-12-11 (Codex): Íris no painel lateral e na Central de Inteligência, com Gemini para interpretar perguntas sobre indicadores por cidade, perfil e módulo. Demonstração com consultas locais. Sem SQL pendente.

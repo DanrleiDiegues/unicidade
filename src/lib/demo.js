@@ -1,3 +1,4 @@
+import { available, formatCount, unsupported } from '../../supabase/functions/iris/metrics';
 // Adaptador de DEMONSTRAÇÃO: guarda tudo no navegador (localStorage).
 // Tem as mesmas funções do adaptador Supabase (supa.js), então as telas não mudam.
 import { STAGES } from './catalog';
@@ -178,6 +179,17 @@ function sessionOf(id) {
 
 export const demo = {
   mode: 'demo',
+  async askIris(tenantId, question) {
+    const session = await this.session();
+    const role = session?.user.platform_admin ? 'geral' : session?.memberships.find(m => m.tenant_id === tenantId)?.role;
+    const city = db.tenants.find(t => t.id === tenantId);
+    if (!role || !city) throw new Error('Cidade indisponível.');
+    const normalize = s => s.toLocaleLowerCase('pt-BR').replace(/[?!.,]/g,'').trim();
+    const metric = available(role, city.modules).find(m => normalize(m.question) === normalize(question) || normalize(m.label) === normalize(question));
+    if (!metric) return unsupported;
+    const rows = (db[metric.table] || []).filter(r => r.tenant_id === tenantId && (role !== 'motorista' || r.created_by === session.user.id));
+    return formatCount(metric,rows.filter(r => Object.entries(metric.filters || {}).every(([field,value]) => (r[field] ?? (value === false ? false : undefined)) === value)).length,role);
+  },
   needsPassword: false,
   async setPassword() {},
   async resetPassword() {},

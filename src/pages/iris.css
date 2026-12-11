@@ -1,0 +1,21 @@
+.iris-chat,.iris-launch{--iris-line:#4d7790;--iris-bg:#f9fbfc;--iris-text:#233745;--iris-tint:#e7eff4;--iris-border:#bdd0db;color:var(--iris-text);background:var(--iris-bg);border:1px solid var(--iris-border);border-radius:20px;box-shadow:0 10px 36px #203e521c}
+[data-theme=grey] :is(.iris-chat,.iris-launch){--iris-line:#a1c8dc;--iris-bg:#23323c;--iris-text:#e2edf3;--iris-tint:#324651;--iris-border:#546c7a}
+.iris-launch,.iris-side{position:fixed;right:20px;bottom:22px;z-index:45}
+.iris-launch,.iris-chat header,.iris-chat form>div{display:flex;align-items:center;gap:10px}
+.iris-launch{padding:8px 15px 8px 9px;font:inherit;font-weight:650;cursor:pointer}
+.iris-orb{display:inline-grid;place-items:center;position:relative;width:32px;height:32px;flex:none;border:1px solid var(--iris-line);border-radius:50%;background:radial-gradient(circle at 34% 24%,var(--iris-tint),transparent 70%);animation:iris-turn 22s linear infinite}
+.iris-orb i{position:absolute;inset:1px;border:1px solid var(--iris-line);border-radius:50%;opacity:.72}
+@keyframes iris-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.iris-orb{animation:none}}
+.iris-chat{display:flex;flex-direction:column;overflow:hidden}
+.iris-side{width:min(390px,calc(100vw - 24px));height:min(550px,75dvh)}
+.iris-full{height:clamp(420px,65dvh,680px);margin-bottom:22px}
+.iris-chat header,.iris-chat form,.iris-options{padding:12px 16px}
+.iris-chat header{border-bottom:1px solid var(--iris-border)}
+.iris-chat header div{flex:1}.iris-chat small,.iris-note{display:block;font-size:12px}.iris-chat header strong{font-size:18px}
+.iris-chat button,.iris-chat input{font:inherit;color:inherit}.iris-chat button{cursor:pointer;border:0;background:var(--iris-tint);border-radius:10px;padding:8px;display:inline-flex;align-items:center}.iris-chat button:disabled{opacity:.5}
+.iris-log{flex:1;min-height:0;overflow:auto;padding:14px 16px}.iris-log article{margin:0 0 12px;padding:10px 12px;max-width:88%;border-left:2px solid var(--iris-border);overflow-wrap:anywhere}
+.iris-log p{margin:4px 0}.iris-log .iris-user{background:var(--iris-tint);margin-left:auto;border:0;border-radius:12px}
+.iris-options{font-size:12px;padding-block:4px}.iris-options summary{cursor:pointer}.iris-options div{display:flex;flex-wrap:wrap;gap:5px;max-height:85px;overflow:auto;margin-top:6px}
+.iris-chat form{border-top:1px solid var(--iris-border);margin-top:8px}.iris-chat input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--iris-border);border-radius:10px;background:var(--iris-bg)}.iris-note{margin-bottom:6px}
+@media(max-width:900px){.iris-launch,.iris-side{right:12px;bottom:calc(78px + env(safe-area-inset-bottom))}.iris-side{height:min(510px,calc(100dvh - 110px))}.iris-full{height:62dvh;min-height:310px}}
