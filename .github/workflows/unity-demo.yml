@@ -1,0 +1,29 @@
+name: Verificar Unity
+on:
+  push:
+    branches: [unity-validar]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx vite build --mode demo
+      - name: Partidas no horário de Brasília
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {partidasUnity, CHACARA_ONIBUS} from './src/lib/agenda.js';
+          const run = (now, holidays=[]) => partidasUnity([CHACARA_ONIBUS], holidays, new Date(now));
+          assert.equal(run('2026-12-11T10:45:00Z')[0].hora,'09:00');
+          const tomorrow=run('2026-12-12T02:59:00Z')[0];
+          assert.equal(tomorrow.dia,1);
+          assert.equal(tomorrow.data,'2026-12-12');
+          assert.equal(run('2026-12-11T09:45:00Z',[{data:'2026-12-11',tipo:'feriado'}]).find(x=>x.sentido==='ida').hora,'09:00');
+          assert.deepEqual(partidasUnity([],[]),[]);
+          JS
